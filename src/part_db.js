@@ -17,7 +17,7 @@ function effRes(R){return R.stages.map((s,i)=>{const x=R.res[i];if(x&&Object.key
 function dups(R,dt){const m={};R.stages.forEach((s,i)=>{const p=pickOf(R,dt,i);if(!p||p==="—")return;const k=norm(p);(m[k]=m[k]||{rd:p,st:[]}).st.push(s.n)});return Object.values(m).filter(x=>x.st.length>1)}
 const parseT=v=>{v=String(v||"").trim();if(!v)return 0;const p=v.split(/[^0-9]+/).filter(Boolean).map(Number);if(!p.length||p.length>3)return NaN;while(p.length<3)p.unshift(0);return p[0]*3600+p[1]*60+p[2]};
 function resForm(R,i){
-  const s=R.stages[i];const riders=[...new Set(DTS.map(d=>dbPick(R,d.n,i)).filter(Boolean))];
+  const s=R.stages[i];const ak=R.id+"_"+s.n;if(ADMIN&&!ADMINR[ak])setTimeout(()=>loadAdminRiders(R.id,s.n),0);const riders=[...new Set([...DTS.map(d=>dbPick(R,d.n,i)).filter(Boolean),...(ADMINR[ak]||[])])];
   if(!riders.length)return `<p class="note">${t("future")}</p>`;
   const cur=(RESDB[R.id+"_"+s.n]||{}).riders||{};
   return `<form class="pf rf" id="rf" data-i="${i}" autocomplete="off"><label>${t("resT")}</label><p class="muted" style="margin:0;font-size:13px">${t("resSub")}</p>

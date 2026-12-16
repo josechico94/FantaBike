@@ -22,7 +22,7 @@ const RACES={
  vuelta:{id:"vuelta",name:"La Vuelta 2026",short:"Vuelta 26",sub:"22/08 – 13/09",lead:"rossa",stages:mk(VST),res:VUELTA_DATA.res,start:"2026-08-22",km:"3.275"},
  tour:{id:"tour",name:"Tour de France 2027",short:"Tour 27",sub:"02/07 – 25/07",lead:"gialla",stages:mk(TST),res:[],start:"2027-07-02",km:"3.479"}
 };
-const DTS=VUELTA_DATA.dts;
+let DTS=VUELTA_DATA.dts;
 
 /* team jersey designs: [base, accent, pattern] */
 const KIT={"Tommy":["#1f6feb","#ffffff","sash"],"Ricky":["#111827","#ff4d6d","band"],"Teo":["#7c3aed","#fde047","split"],"Tancredi":["#0f766e","#f97316","hoops"],

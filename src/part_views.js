@@ -5,7 +5,7 @@ Object.assign(T.it,{altT:"Altimetria",results:"Ordine d'arrivo DS",races:"Scegli
 Object.assign(T.es,{altT:"Altimetría",results:"Orden de llegada de los DD",races:"Elige la carrera",langT:"Idioma",gapT:"Diferencias",stageOf:"Etapa {n} de 21",
   sub_cls:"Tras la etapa {n}",sub_stg:"21 etapas · {km} km",sub_teams:"10 directores deportivos",sub_pick:"Un corredor por etapa, nunca dos veces",yourPos:"Tu posición",posG:"Posición en la general",
   open:"abierta",closed:"cerrada",dayN:"Día",noPicksYet:"Todavía sin elecciones",trendTip:"Toca un nombre para destacarlo",now:"Ahora",done2:"corrida",rest:"Descanso",fin:"Llegada"});
-T.it.rules="Regole";T.es.rules="Reglas";
+T.it.rules="Regole";T.it.loadErr="Non riesco a caricare i dati della lega. Controlla la connessione e che in Supabase siano stati eseguiti schema.sql e 02_leagues.sql.";T.es.loadErr="No puedo cargar los datos de la liga. Revisa la conexión y que en Supabase se hayan ejecutado schema.sql y 02_leagues.sql.";T.es.rules="Reglas";
 
 /* ---------- small helpers ---------- */
 function stageTitle(s){return s.a===s.b?esc(s.a):`${esc(s.a)}<span class="ar">›</span>${esc(s.b)}`}
@@ -28,7 +28,7 @@ function vHome(R,C){
     return `<button class="jt ${j} press" data-go="cls" data-j="${j}"><div class="jb"><div class="l">${t(jkind(j))}</div><b>${top.map(x=>esc(x.n)).join(" / ")}</b><div class="v">${v}</div></div>${jersey(jkind(j))}</button>`}).join("");
   const sd=standing(C,"gen");const p=[sd[1],sd[0],sd[2]];
   const pod=`<div class="card"><div class="podw">${confetti(C.last+3)}<div class="podium">${p.map(x=>`<button class="pod press" data-dt="${esc(x.n)}">${jersey(x.n)}<div class="n">${esc(x.n)}</div><div class="g">${x===sd[0]?gcT(x.v):gapT(x.v-sd[0].v)}</div><div class="blk"><span>${x.pos}</span></div></button>`).join("")}</div></div></div>`;
-  return `${hero}${win}
+  return `${hero}${isHist()?noLeaguesCta():""}${win}
   <section><div class="sh2"><h2>${t("leader")}</h2><span class="eb">${t("after")} ${s.n}</span></div><div class="hs bleed">${J}</div></section>
   <section><div class="sh2"><h2>${t("podium")}</h2><span class="eb">${t(R.lead)}</span></div>${pod}</section>
   <section><div class="sh2"><h2>${t("road")}</h2><span class="eb">${C.last+1} ${t("done")} · ${20-C.last} ${t("left")}</span></div><div class="card route">${routeMap(R,C)}${routeLegend()}</div></section>
@@ -55,7 +55,7 @@ function vPre(R,C){
   const d=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);const s0=R.stages[0];
   const cnt=k=>R.stages.filter(s=>s.ty===k).length;
   const J=["gen","verde","pois"].map(j=>`<div class="jt ${j}"><div class="jb"><div class="l">${t(jkind(j))}</div><b>—</b><div class="v">&nbsp;</div></div>${jersey(jkind(j))}</div>`).join("");
-  return `<section class="hero bleed">${scene(s0,{riders:[jkind("gen"),"verde","pois"]})}<div class="ov"><span class="tag">${t("grand")}</span><h1>${stageTitle(s0)}</h1>${chips(s0)}</div></section>
+  return `<section class="hero bleed">${scene(s0,{riders:[jkind("gen"),"verde","pois"]})}<div class="ov"><span class="tag">${t("grand")}</span><h1>${stageTitle(s0)}</h1>${chips(s0)}</div></section>${isHist()?"":leagueCard(R,C)}
   <section class="card"><div class="eb" style="padding:14px 14px 0">${t("startsIn")}</div><div class="cdw"><div><b class="num">${d}</b><small>${t("days")}</small></div><div><b class="num">${hh}</b><small>${t("hours")}</small></div><div><b class="num">${m}</b><small>${t("min")}</small></div></div>
    <div style="padding:0 14px 14px"><button class="cta press" data-tab="pick" style="width:100%">${t("goPick")}</button></div></section>
   <section><div class="sh2"><h2>${t("leader")}</h2></div><div class="hs bleed">${J}</div><p class="note" style="margin-top:6px">${t("noRes")}</p></section>
@@ -84,8 +84,8 @@ function vCls(R,C){
 }
 function bump(R,C){
   const idx=[];C.rank[CJ].forEach((r,i)=>{if(r)idx.push(i)});
-  const w=600,h=300,l=30,rgt=104,tp=16,bt=26;const X=k=>l+k*(w-l-rgt)/Math.max(1,idx.length-1),Y=p=>tp+(p-1)*(h-tp-bt)/9;
-  let g="";for(let p=1;p<=10;p++)g+=`<line x1="${l}" x2="${w-rgt}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)" stroke-dasharray="${p===1?"":"2 4"}"/><text x="${l-10}" y="${Y(p)+3.5}" text-anchor="end" font-size="10.5" font-weight="${p===1?800:500}" font-family="IBM Plex Mono,monospace" fill="${p===1?"var(--ink)":"var(--muted)"}">${p}</text>`;
+  const w=600,h=300,l=30,rgt=104,tp=16,bt=26;const X=k=>l+k*(w-l-rgt)/Math.max(1,idx.length-1),NN=Math.max(2,DTS.length),Y=p=>tp+(p-1)*(h-tp-bt)/(NN-1);
+  let g="";for(let p=1;p<=NN;p++)g+=`<line x1="${l}" x2="${w-rgt}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)" stroke-dasharray="${p===1?"":"2 4"}"/><text x="${l-10}" y="${Y(p)+3.5}" text-anchor="end" font-size="10.5" font-weight="${p===1?800:500}" font-family="IBM Plex Mono,monospace" fill="${p===1?"var(--ink)":"var(--muted)"}">${p}</text>`;
   idx.forEach((i,k)=>{if(k%2===0||k===idx.length-1)g+=`<text x="${X(k)}" y="${h-8}" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--muted)">T${i+1}</text>`});
   const lines=DTS.map(d=>{const pts=idx.map((i,k)=>[X(k),Y(C.rank[CJ][i][d.n])]);const on=!HL||HL===d.n;const hi=HL===d.n;const c=kitColor(d.n);const e=pts[pts.length-1];
     return {on,svg:`<g opacity="${on?1:.12}">${hi?`<path d="${bumpPath(pts)}" fill="none" stroke="${c}" stroke-width="10" opacity=".18" stroke-linecap="round"/>`:""}<path d="${bumpPath(pts)}" fill="none" stroke="${c}" stroke-width="${hi?3.6:2.4}" stroke-linecap="round"/>
@@ -112,7 +112,7 @@ function vStg(R,C){
 function futBody(R,i){
   const open=isOpen(R,i),me=myDt();
   if(open){const n=Math.max((PICKCOUNT[R.id]||{})[R.stages[i].n]||0,DTS.filter(d=>dbPick(R,d.n,i)).length);const mine=me&&dbPick(R,me,i);
-    return `<section class="card stat2"><div class="t"><div class="eb">${t("closesIn")} · ${countdown(lockAt(R.stages[i]))}</div><b>${n}/10 ${t("chose")}</b>${me?`<div class="muted" style="font-size:13px;margin-top:3px">${t("yourPick")}: <strong style="color:var(--ink)">${mine?esc(mine):"—"}</strong></div>`:""}<div class="pbar"><i style="width:${n*10}%"></i></div></div><button class="cta press" data-gopick="${i}">${t("pick")}</button></section><p class="note">${t("lockNote")}</p>`}
+    return `<section class="card stat2"><div class="t"><div class="eb">${t("closesIn")} · ${countdown(lockAt(R.stages[i]))}</div><b>${n}/${DTS.length} ${t("chose")}</b>${me?`<div class="muted" style="font-size:13px;margin-top:3px">${t("yourPick")}: <strong style="color:var(--ink)">${mine?esc(mine):"—"}</strong></div>`:""}<div class="pbar"><i style="width:${Math.round(n/Math.max(1,DTS.length)*100)}%"></i></div></div><button class="cta press" data-gopick="${i}">${t("pick")}</button></section><p class="note">${t("lockNote")}</p>`}
   const any=DTS.some(d=>dbPick(R,d.n,i));
   if(!any)return `<p class="note">${t("future")}</p>`;
   const form=ADMIN?`<section class="card">${resForm(R,i)}</section>`:"";
@@ -123,12 +123,11 @@ function futBody(R,i){
 function vPick(R,C){
   const head=largeTitle(t("pick"),t("sub_pick"));
   if(DBS==="loading")return head+`<p class="note">${t("loading")}</p>`;
-  if(DBS==="off")return head+`<p class="note">${t("signin")}</p>`;
-  const me=myDt();
-  if(!me)return largeTitle(t("who"),t("whoSub"))+(MSG?`<div class="msg ${MSG[0]}">${MSG[1]}</div>`:"")+`<div class="teams">${DTS.map(d=>{const o=ownerOf(d.n);const tk=o&&o!==ME;
-    return `<button class="tc press" data-claim="${esc(d.n)}" ${tk||!CANW?"disabled":""} style="--k1:${KIT[d.n][0]};--k2:${shade(KIT[d.n][0])}"><div class="top">${jersey(d.n)}</div><div class="bd"><b>${esc(d.n)}</b><small>${esc(d.t)}</small>${tk?`<span class="wx">${t("taken")}</span>`:""}</div></button>`}).join("")}</div>`;
+  if(DBS==="off")return head+`<p class="msg err">${t("loadErr")}</p>`;
+  if(isHist())return head+`<p class="note">${t("histNote")}</p>`+noLeaguesCta();
+  const me=myDt();if(!me)return head+`<p class="note">${t("loading")}</p>`;
   const open=R.stages.map((s,i)=>i).filter(i=>isOpen(R,i));
-  const meCard=`<div class="card me">${jersey(me)}<div class="t"><div class="eb">${t("ds")}</div><b>${esc(me)}</b><small class="muted">${esc(DTS.find(d=>d.n===me).t)}</small></div><button class="lnk" data-unclaim="1">${t("change")}</button></div>`;
+  const meCard=`<div class="card me">${jersey(me)}<div class="t"><div class="eb">${t("ds")}</div><b>${esc(me)}</b><small class="muted">${esc(DTS.find(d=>d.n===me).t)}</small></div><button class="lnk" data-lset="1">${t("myTeam")}</button></div>`;
   if(!CANW)return head+meCard+`<p class="note">${t("readonly")}</p>`;
   if(!open.length)return head+meCard+`<p class="note">${t("noOpen")}</p>`;
   if(PSEL==null||!open.includes(PSEL))PSEL=open[0];
@@ -152,7 +151,7 @@ function vPick(R,C){
 function shade(hex,f=-.38){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)));return "#"+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,"0")).join("")}
 function vTeams(R,C){
   const sd=standing(C,"gen");const ord=C.last>=0?sd.map(x=>x.n):DTS.map(d=>d.n);
-  return `${largeTitle(t("teams"),t("sub_teams"))}<div class="teams">${ord.map(n=>{const d=DTS.find(x=>x.n===n);const tt=C.totals[n];const p=sd.find(x=>x.n===n);const k=KIT[n];
+  return `${largeTitle(t("teams"),t("sub_teams").replace("{n}",DTS.length))}${leagueCard(R,C)}<div class="teams">${ord.map(n=>{const d=DTS.find(x=>x.n===n);const tt=C.totals[n];const p=sd.find(x=>x.n===n);const k=KIT[n];
    return `<button class="tc press" data-dt="${esc(n)}" style="--k1:${k[0]==="#f5f5f4"?"#dfe3ea":k[0]};--k2:${shade(k[0]==="#f5f5f4"?"#9aa6b8":k[0])}"><div class="top">${C.last>=0?`<span class="rk ${p.pos===1?"l":""}">${p.pos}</span>`:""}${jersey(n)}</div>
    <div class="bd"><b>${esc(d.t)}</b><small>${esc(n)}${n===myDt()?" · "+(L==="it"?"tu":"tú"):""}</small><div class="ic"><span style="background:var(--lead-soft)">${C.last>=0?(p.pos===1?gcT(tt.t).split(" ")[0]:gapT(tt.t-sd[0].v)):"—"}</span><span style="color:#0d9e57">${tt.g}P</span><span style="color:#e3241b">${tt.p}M</span></div>${dups(R,n).length?`<span class="wx">${t("dupT")}</span>`:""}</div></button>`}).join("")}</div>`;
 }
@@ -179,13 +178,13 @@ function openDT(n){
   const sd=standing(C,"gen"),p=sd.find(x=>x.n===n),pv=standing(C,"verde").find(x=>x.n===n),pp=standing(C,"pois").find(x=>x.n===n);
   let best=-1,bp=99;C.day.forEach((rows,i)=>{if(C.st[i]!=="ok")return;const kk=rows.findIndex(x=>x.n===n);if(kk<0)return;const pos=rows.findIndex(y=>y.tot===rows[kk].tot)+1;if(pos<bp){bp=pos;best=i}});
   const has=C.last>=0;
-  const spark=has?(()=>{const idx=[];C.rank.gen.forEach((r,i)=>{if(r)idx.push(i)});const w=320,h=70;const X=j=>8+j*(w-16)/Math.max(1,idx.length-1),Y=q=>8+(q-1)*(h-16)/9;const pts=idx.map((i,j)=>[X(j),Y(C.rank.gen[i][n])]);const c=kitColor(n);const e=pts[pts.length-1];
-    return `<section class="card" style="padding:12px 12px 8px"><div class="eb" style="margin:0 4px 6px">${t("posG")}</div><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${[1,5,10].map(q=>`<line x1="8" x2="${w-8}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)" stroke-dasharray="2 4"/>`).join("")}<path d="${bumpPath(pts)} L${e[0]} ${h} L8 ${h}Z" fill="${c}" opacity=".12"/><path d="${bumpPath(pts)}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${e[0]}" cy="${e[1]}" r="4.5" fill="var(--surface)" stroke="${c}" stroke-width="2.4"/></svg></section>`})():"";
+  const spark=has?(()=>{const idx=[];C.rank.gen.forEach((r,i)=>{if(r)idx.push(i)});const w=320,h=70;const X=j=>8+j*(w-16)/Math.max(1,idx.length-1),NN=Math.max(2,DTS.length),Y=q=>8+(q-1)*(h-16)/(NN-1);const pts=idx.map((i,j)=>[X(j),Y(C.rank.gen[i][n])]);const c=kitColor(n);const e=pts[pts.length-1];
+    return `<section class="card" style="padding:12px 12px 8px"><div class="eb" style="margin:0 4px 6px">${t("posG")}</div><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${[...new Set([1,Math.ceil(NN/2),NN])].map(q=>`<line x1="8" x2="${w-8}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)" stroke-dasharray="2 4"/>`).join("")}<path d="${bumpPath(pts)} L${e[0]} ${h} L8 ${h}Z" fill="${c}" opacity=".12"/><path d="${bumpPath(pts)}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${e[0]}" cy="${e[1]}" r="4.5" fill="var(--surface)" stroke="${c}" stroke-width="2.4"/></svg></section>`})():"";
   const tl=R.stages.map((s,i)=>{let r=(C.day[i]||[]).find(x=>x.n===n);const pos=r&&C.st[i]==="ok"?C.day[i].findIndex(y=>y.tot===r.tot)+1:null;
     if(!r){const pk=dbPick(R,n,i);if(pk)r={rd:isOpen(R,i)&&n!==myDt()?t("hidden"):pk,g:0,k:0}}
     return `<li class="${i===best?"best":""}"><span class="sn">T${s.n}</span><span class="dot" style="background:${tyCol(s.ty)}"></span><b>${r?esc(r.rd):"—"}</b><span class="p">${[pos?pos+"°":"",r&&r.g?r.g+"P":"",r&&r.k?r.k+"M":""].filter(Boolean).join(" · ")}</span></li>`}).join("");
   openSheet(`<div class="shh">${jersey(n)}<div class="t"><div class="eb">${t("ds")} · ${esc(n)}</div><h2>${esc(d.t)}</h2><div class="mono" style="font-size:13px;margin-top:4px;opacity:.9">${has?gcT(tt.t):""}</div></div></div>
-  <div class="shb"><div class="rings">${ring(has?p.pos:0,10,"gen",has?(p.pos===1?t("leader"):gapT(tt.t-sd[0].v)):t(jkind("gen")))}${ring(has?pv.pos:0,10,"verde",tt.g+" "+t("points"))}${ring(has?pp.pos:0,10,"pois",tt.p+" "+t("points"))}</div>
+  <div class="shb"><div class="rings">${ring(has?p.pos:0,DTS.length,"gen",has?(p.pos===1?t("leader"):gapT(tt.t-sd[0].v)):t(jkind("gen")))}${ring(has?pv.pos:0,DTS.length,"verde",tt.g+" "+t("points"))}${ring(has?pp.pos:0,DTS.length,"pois",tt.p+" "+t("points"))}</div>
   ${has?`<p class="note">${C.wins[n]} ${t("stageWin")}${best>=0?` · ${t("best")}: ${t("stage")} ${best+1} (${bp}°)`:""}</p>`:""}
   ${dups(R,n).map(x=>`<div class="msg err">${t("dupT")}: ${esc(x.rd)} (${x.st.map(q=>"T"+q).join(", ")})</div>`).join("")}
   ${spark}<div class="eb" style="margin:0 4px">${t("picks")}</div><ul class="tl">${tl}</ul></div>`,{"--k1":k[0]==="#f5f5f4"?"#c9d0da":k[0],"--k2":shade(k[0]==="#f5f5f4"?"#7f8a9b":k[0])});

@@ -342,6 +342,43 @@ body.out .tb,body.out #qb,body.out .acct{display:none}
 .af input{font:600 16px/1.2 var(--body);padding:13px 14px;border-radius:14px;border:1.5px solid transparent;background:var(--surface2);color:var(--ink);outline:none;width:100%}
 .af input:focus{border-color:var(--ink);background:var(--surface)}
 .authf .lnk{justify-self:center}
+/* google */
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;border-radius:14px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font:600 15.5px/1 var(--body)}
+.gbtn svg{width:20px;height:20px}
+.gbtn:disabled{opacity:.6}
+.orl{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font:600 12px/1 var(--body);text-transform:uppercase;letter-spacing:1px}
+.orl::before,.orl::after{content:"";flex:1;height:1px;background:var(--line)}
+/* leagues */
+body.out .racechip{pointer-events:none}
+.racechip b{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgc{padding:16px;display:grid;gap:12px}
+.lgc b{font:800 italic 26px/1.05 var(--display);display:block;margin-top:4px}
+.lgc small{display:block;margin-top:4px;font-size:13px}
+.lgb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lgb .cta{padding:12px 10px;font-size:15px}
+.cta-card{padding:18px 16px;display:grid;gap:10px;background:linear-gradient(150deg,var(--surface),var(--lead-soft))}
+.cta-card h2{font-size:26px}.cta-card p{margin:0}
+.rcs{display:grid;gap:8px}
+.rcard{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface2);border:2px solid transparent;cursor:pointer}
+.rcard:has(input:checked){border-color:var(--ink);background:var(--surface)}
+.rcard.off{opacity:.45;cursor:not-allowed}
+.rcard input{accent-color:var(--ink)}
+.rcard svg.j{width:34px;height:34px}
+.rcard b{font:800 italic 19px/1 var(--display);display:block}.rcard small{color:var(--muted);font-size:12px}
+.kited{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:start}
+.kprev{background:radial-gradient(circle at 50% 40%,var(--surface2),transparent 70%);border-radius:16px;padding:6px}
+.kprev svg{width:108px;height:108px}
+.kctl{display:grid;gap:7px;min-width:0}
+.sws{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.sw{aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.pats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pats button{border-radius:10px;background:var(--surface2);padding:3px;border:2px solid transparent}
+.pats button[aria-pressed="true"]{border-color:var(--ink);background:var(--surface)}
+.pats svg{width:100%;height:auto}
+@media (max-width:360px){.kited{grid-template-columns:1fr}.kprev{justify-self:center}}
+.mrow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 14px;border-top:1px solid var(--line)}
+.mrow svg{width:36px;height:36px}.mrow b{display:block;font-size:14.5px}.mrow small{color:var(--muted);font-size:12px}
 /* tab bar */
 .tb{position:fixed;left:0;right:0;bottom:0;z-index:35;padding:0 max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));pointer-events:none}
 .tbi{pointer-events:auto;max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:26px;background:var(--tabbar);
@@ -409,7 +446,7 @@ const RACES={
  vuelta:{id:"vuelta",name:"La Vuelta 2026",short:"Vuelta 26",sub:"22/08 – 13/09",lead:"rossa",stages:mk(VST),res:VUELTA_DATA.res,start:"2026-08-22",km:"3.275"},
  tour:{id:"tour",name:"Tour de France 2027",short:"Tour 27",sub:"02/07 – 25/07",lead:"gialla",stages:mk(TST),res:[],start:"2027-07-02",km:"3.479"}
 };
-const DTS=VUELTA_DATA.dts;
+let DTS=VUELTA_DATA.dts;
 
 /* team jersey designs: [base, accent, pattern] */
 const KIT={"Tommy":["#1f6feb","#ffffff","sash"],"Ricky":["#111827","#ff4d6d","band"],"Teo":["#7c3aed","#fde047","split"],"Tancredi":["#0f766e","#f97316","hoops"],
@@ -722,7 +759,7 @@ function effRes(R){return R.stages.map((s,i)=>{const x=R.res[i];if(x&&Object.key
 function dups(R,dt){const m={};R.stages.forEach((s,i)=>{const p=pickOf(R,dt,i);if(!p||p==="—")return;const k=norm(p);(m[k]=m[k]||{rd:p,st:[]}).st.push(s.n)});return Object.values(m).filter(x=>x.st.length>1)}
 const parseT=v=>{v=String(v||"").trim();if(!v)return 0;const p=v.split(/[^0-9]+/).filter(Boolean).map(Number);if(!p.length||p.length>3)return NaN;while(p.length<3)p.unshift(0);return p[0]*3600+p[1]*60+p[2]};
 function resForm(R,i){
-  const s=R.stages[i];const riders=[...new Set(DTS.map(d=>dbPick(R,d.n,i)).filter(Boolean))];
+  const s=R.stages[i];const ak=R.id+"_"+s.n;if(ADMIN&&!ADMINR[ak])setTimeout(()=>loadAdminRiders(R.id,s.n),0);const riders=[...new Set([...DTS.map(d=>dbPick(R,d.n,i)).filter(Boolean),...(ADMINR[ak]||[])])];
   if(!riders.length)return `<p class="note">${t("future")}</p>`;
   const cur=(RESDB[R.id+"_"+s.n]||{}).riders||{};
   return `<form class="pf rf" id="rf" data-i="${i}" autocomplete="off"><label>${t("resT")}</label><p class="muted" style="margin:0;font-size:13px">${t("resSub")}</p>
@@ -749,7 +786,7 @@ Object.assign(T.it,{altT:"Altimetria",results:"Ordine d'arrivo DS",races:"Scegli
 Object.assign(T.es,{altT:"Altimetría",results:"Orden de llegada de los DD",races:"Elige la carrera",langT:"Idioma",gapT:"Diferencias",stageOf:"Etapa {n} de 21",
   sub_cls:"Tras la etapa {n}",sub_stg:"21 etapas · {km} km",sub_teams:"10 directores deportivos",sub_pick:"Un corredor por etapa, nunca dos veces",yourPos:"Tu posición",posG:"Posición en la general",
   open:"abierta",closed:"cerrada",dayN:"Día",noPicksYet:"Todavía sin elecciones",trendTip:"Toca un nombre para destacarlo",now:"Ahora",done2:"corrida",rest:"Descanso",fin:"Llegada"});
-T.it.rules="Regole";T.es.rules="Reglas";
+T.it.rules="Regole";T.it.loadErr="Non riesco a caricare i dati della lega. Controlla la connessione e che in Supabase siano stati eseguiti schema.sql e 02_leagues.sql.";T.es.loadErr="No puedo cargar los datos de la liga. Revisa la conexión y que en Supabase se hayan ejecutado schema.sql y 02_leagues.sql.";T.es.rules="Reglas";
 
 /* ---------- small helpers ---------- */
 function stageTitle(s){return s.a===s.b?esc(s.a):`${esc(s.a)}<span class="ar">›</span>${esc(s.b)}`}
@@ -772,7 +809,7 @@ function vHome(R,C){
     return `<button class="jt ${j} press" data-go="cls" data-j="${j}"><div class="jb"><div class="l">${t(jkind(j))}</div><b>${top.map(x=>esc(x.n)).join(" / ")}</b><div class="v">${v}</div></div>${jersey(jkind(j))}</button>`}).join("");
   const sd=standing(C,"gen");const p=[sd[1],sd[0],sd[2]];
   const pod=`<div class="card"><div class="podw">${confetti(C.last+3)}<div class="podium">${p.map(x=>`<button class="pod press" data-dt="${esc(x.n)}">${jersey(x.n)}<div class="n">${esc(x.n)}</div><div class="g">${x===sd[0]?gcT(x.v):gapT(x.v-sd[0].v)}</div><div class="blk"><span>${x.pos}</span></div></button>`).join("")}</div></div></div>`;
-  return `${hero}${win}
+  return `${hero}${isHist()?noLeaguesCta():""}${win}
   <section><div class="sh2"><h2>${t("leader")}</h2><span class="eb">${t("after")} ${s.n}</span></div><div class="hs bleed">${J}</div></section>
   <section><div class="sh2"><h2>${t("podium")}</h2><span class="eb">${t(R.lead)}</span></div>${pod}</section>
   <section><div class="sh2"><h2>${t("road")}</h2><span class="eb">${C.last+1} ${t("done")} · ${20-C.last} ${t("left")}</span></div><div class="card route">${routeMap(R,C)}${routeLegend()}</div></section>
@@ -799,7 +836,7 @@ function vPre(R,C){
   const d=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);const s0=R.stages[0];
   const cnt=k=>R.stages.filter(s=>s.ty===k).length;
   const J=["gen","verde","pois"].map(j=>`<div class="jt ${j}"><div class="jb"><div class="l">${t(jkind(j))}</div><b>—</b><div class="v">&nbsp;</div></div>${jersey(jkind(j))}</div>`).join("");
-  return `<section class="hero bleed">${scene(s0,{riders:[jkind("gen"),"verde","pois"]})}<div class="ov"><span class="tag">${t("grand")}</span><h1>${stageTitle(s0)}</h1>${chips(s0)}</div></section>
+  return `<section class="hero bleed">${scene(s0,{riders:[jkind("gen"),"verde","pois"]})}<div class="ov"><span class="tag">${t("grand")}</span><h1>${stageTitle(s0)}</h1>${chips(s0)}</div></section>${isHist()?"":leagueCard(R,C)}
   <section class="card"><div class="eb" style="padding:14px 14px 0">${t("startsIn")}</div><div class="cdw"><div><b class="num">${d}</b><small>${t("days")}</small></div><div><b class="num">${hh}</b><small>${t("hours")}</small></div><div><b class="num">${m}</b><small>${t("min")}</small></div></div>
    <div style="padding:0 14px 14px"><button class="cta press" data-tab="pick" style="width:100%">${t("goPick")}</button></div></section>
   <section><div class="sh2"><h2>${t("leader")}</h2></div><div class="hs bleed">${J}</div><p class="note" style="margin-top:6px">${t("noRes")}</p></section>
@@ -828,8 +865,8 @@ function vCls(R,C){
 }
 function bump(R,C){
   const idx=[];C.rank[CJ].forEach((r,i)=>{if(r)idx.push(i)});
-  const w=600,h=300,l=30,rgt=104,tp=16,bt=26;const X=k=>l+k*(w-l-rgt)/Math.max(1,idx.length-1),Y=p=>tp+(p-1)*(h-tp-bt)/9;
-  let g="";for(let p=1;p<=10;p++)g+=`<line x1="${l}" x2="${w-rgt}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)" stroke-dasharray="${p===1?"":"2 4"}"/><text x="${l-10}" y="${Y(p)+3.5}" text-anchor="end" font-size="10.5" font-weight="${p===1?800:500}" font-family="IBM Plex Mono,monospace" fill="${p===1?"var(--ink)":"var(--muted)"}">${p}</text>`;
+  const w=600,h=300,l=30,rgt=104,tp=16,bt=26;const X=k=>l+k*(w-l-rgt)/Math.max(1,idx.length-1),NN=Math.max(2,DTS.length),Y=p=>tp+(p-1)*(h-tp-bt)/(NN-1);
+  let g="";for(let p=1;p<=NN;p++)g+=`<line x1="${l}" x2="${w-rgt}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)" stroke-dasharray="${p===1?"":"2 4"}"/><text x="${l-10}" y="${Y(p)+3.5}" text-anchor="end" font-size="10.5" font-weight="${p===1?800:500}" font-family="IBM Plex Mono,monospace" fill="${p===1?"var(--ink)":"var(--muted)"}">${p}</text>`;
   idx.forEach((i,k)=>{if(k%2===0||k===idx.length-1)g+=`<text x="${X(k)}" y="${h-8}" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--muted)">T${i+1}</text>`});
   const lines=DTS.map(d=>{const pts=idx.map((i,k)=>[X(k),Y(C.rank[CJ][i][d.n])]);const on=!HL||HL===d.n;const hi=HL===d.n;const c=kitColor(d.n);const e=pts[pts.length-1];
     return {on,svg:`<g opacity="${on?1:.12}">${hi?`<path d="${bumpPath(pts)}" fill="none" stroke="${c}" stroke-width="10" opacity=".18" stroke-linecap="round"/>`:""}<path d="${bumpPath(pts)}" fill="none" stroke="${c}" stroke-width="${hi?3.6:2.4}" stroke-linecap="round"/>
@@ -856,7 +893,7 @@ function vStg(R,C){
 function futBody(R,i){
   const open=isOpen(R,i),me=myDt();
   if(open){const n=Math.max((PICKCOUNT[R.id]||{})[R.stages[i].n]||0,DTS.filter(d=>dbPick(R,d.n,i)).length);const mine=me&&dbPick(R,me,i);
-    return `<section class="card stat2"><div class="t"><div class="eb">${t("closesIn")} · ${countdown(lockAt(R.stages[i]))}</div><b>${n}/10 ${t("chose")}</b>${me?`<div class="muted" style="font-size:13px;margin-top:3px">${t("yourPick")}: <strong style="color:var(--ink)">${mine?esc(mine):"—"}</strong></div>`:""}<div class="pbar"><i style="width:${n*10}%"></i></div></div><button class="cta press" data-gopick="${i}">${t("pick")}</button></section><p class="note">${t("lockNote")}</p>`}
+    return `<section class="card stat2"><div class="t"><div class="eb">${t("closesIn")} · ${countdown(lockAt(R.stages[i]))}</div><b>${n}/${DTS.length} ${t("chose")}</b>${me?`<div class="muted" style="font-size:13px;margin-top:3px">${t("yourPick")}: <strong style="color:var(--ink)">${mine?esc(mine):"—"}</strong></div>`:""}<div class="pbar"><i style="width:${Math.round(n/Math.max(1,DTS.length)*100)}%"></i></div></div><button class="cta press" data-gopick="${i}">${t("pick")}</button></section><p class="note">${t("lockNote")}</p>`}
   const any=DTS.some(d=>dbPick(R,d.n,i));
   if(!any)return `<p class="note">${t("future")}</p>`;
   const form=ADMIN?`<section class="card">${resForm(R,i)}</section>`:"";
@@ -867,12 +904,11 @@ function futBody(R,i){
 function vPick(R,C){
   const head=largeTitle(t("pick"),t("sub_pick"));
   if(DBS==="loading")return head+`<p class="note">${t("loading")}</p>`;
-  if(DBS==="off")return head+`<p class="note">${t("signin")}</p>`;
-  const me=myDt();
-  if(!me)return largeTitle(t("who"),t("whoSub"))+(MSG?`<div class="msg ${MSG[0]}">${MSG[1]}</div>`:"")+`<div class="teams">${DTS.map(d=>{const o=ownerOf(d.n);const tk=o&&o!==ME;
-    return `<button class="tc press" data-claim="${esc(d.n)}" ${tk||!CANW?"disabled":""} style="--k1:${KIT[d.n][0]};--k2:${shade(KIT[d.n][0])}"><div class="top">${jersey(d.n)}</div><div class="bd"><b>${esc(d.n)}</b><small>${esc(d.t)}</small>${tk?`<span class="wx">${t("taken")}</span>`:""}</div></button>`}).join("")}</div>`;
+  if(DBS==="off")return head+`<p class="msg err">${t("loadErr")}</p>`;
+  if(isHist())return head+`<p class="note">${t("histNote")}</p>`+noLeaguesCta();
+  const me=myDt();if(!me)return head+`<p class="note">${t("loading")}</p>`;
   const open=R.stages.map((s,i)=>i).filter(i=>isOpen(R,i));
-  const meCard=`<div class="card me">${jersey(me)}<div class="t"><div class="eb">${t("ds")}</div><b>${esc(me)}</b><small class="muted">${esc(DTS.find(d=>d.n===me).t)}</small></div><button class="lnk" data-unclaim="1">${t("change")}</button></div>`;
+  const meCard=`<div class="card me">${jersey(me)}<div class="t"><div class="eb">${t("ds")}</div><b>${esc(me)}</b><small class="muted">${esc(DTS.find(d=>d.n===me).t)}</small></div><button class="lnk" data-lset="1">${t("myTeam")}</button></div>`;
   if(!CANW)return head+meCard+`<p class="note">${t("readonly")}</p>`;
   if(!open.length)return head+meCard+`<p class="note">${t("noOpen")}</p>`;
   if(PSEL==null||!open.includes(PSEL))PSEL=open[0];
@@ -896,7 +932,7 @@ function vPick(R,C){
 function shade(hex,f=-.38){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)));return "#"+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,"0")).join("")}
 function vTeams(R,C){
   const sd=standing(C,"gen");const ord=C.last>=0?sd.map(x=>x.n):DTS.map(d=>d.n);
-  return `${largeTitle(t("teams"),t("sub_teams"))}<div class="teams">${ord.map(n=>{const d=DTS.find(x=>x.n===n);const tt=C.totals[n];const p=sd.find(x=>x.n===n);const k=KIT[n];
+  return `${largeTitle(t("teams"),t("sub_teams").replace("{n}",DTS.length))}${leagueCard(R,C)}<div class="teams">${ord.map(n=>{const d=DTS.find(x=>x.n===n);const tt=C.totals[n];const p=sd.find(x=>x.n===n);const k=KIT[n];
    return `<button class="tc press" data-dt="${esc(n)}" style="--k1:${k[0]==="#f5f5f4"?"#dfe3ea":k[0]};--k2:${shade(k[0]==="#f5f5f4"?"#9aa6b8":k[0])}"><div class="top">${C.last>=0?`<span class="rk ${p.pos===1?"l":""}">${p.pos}</span>`:""}${jersey(n)}</div>
    <div class="bd"><b>${esc(d.t)}</b><small>${esc(n)}${n===myDt()?" · "+(L==="it"?"tu":"tú"):""}</small><div class="ic"><span style="background:var(--lead-soft)">${C.last>=0?(p.pos===1?gcT(tt.t).split(" ")[0]:gapT(tt.t-sd[0].v)):"—"}</span><span style="color:#0d9e57">${tt.g}P</span><span style="color:#e3241b">${tt.p}M</span></div>${dups(R,n).length?`<span class="wx">${t("dupT")}</span>`:""}</div></button>`}).join("")}</div>`;
 }
@@ -923,13 +959,13 @@ function openDT(n){
   const sd=standing(C,"gen"),p=sd.find(x=>x.n===n),pv=standing(C,"verde").find(x=>x.n===n),pp=standing(C,"pois").find(x=>x.n===n);
   let best=-1,bp=99;C.day.forEach((rows,i)=>{if(C.st[i]!=="ok")return;const kk=rows.findIndex(x=>x.n===n);if(kk<0)return;const pos=rows.findIndex(y=>y.tot===rows[kk].tot)+1;if(pos<bp){bp=pos;best=i}});
   const has=C.last>=0;
-  const spark=has?(()=>{const idx=[];C.rank.gen.forEach((r,i)=>{if(r)idx.push(i)});const w=320,h=70;const X=j=>8+j*(w-16)/Math.max(1,idx.length-1),Y=q=>8+(q-1)*(h-16)/9;const pts=idx.map((i,j)=>[X(j),Y(C.rank.gen[i][n])]);const c=kitColor(n);const e=pts[pts.length-1];
-    return `<section class="card" style="padding:12px 12px 8px"><div class="eb" style="margin:0 4px 6px">${t("posG")}</div><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${[1,5,10].map(q=>`<line x1="8" x2="${w-8}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)" stroke-dasharray="2 4"/>`).join("")}<path d="${bumpPath(pts)} L${e[0]} ${h} L8 ${h}Z" fill="${c}" opacity=".12"/><path d="${bumpPath(pts)}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${e[0]}" cy="${e[1]}" r="4.5" fill="var(--surface)" stroke="${c}" stroke-width="2.4"/></svg></section>`})():"";
+  const spark=has?(()=>{const idx=[];C.rank.gen.forEach((r,i)=>{if(r)idx.push(i)});const w=320,h=70;const X=j=>8+j*(w-16)/Math.max(1,idx.length-1),NN=Math.max(2,DTS.length),Y=q=>8+(q-1)*(h-16)/(NN-1);const pts=idx.map((i,j)=>[X(j),Y(C.rank.gen[i][n])]);const c=kitColor(n);const e=pts[pts.length-1];
+    return `<section class="card" style="padding:12px 12px 8px"><div class="eb" style="margin:0 4px 6px">${t("posG")}</div><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${[...new Set([1,Math.ceil(NN/2),NN])].map(q=>`<line x1="8" x2="${w-8}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)" stroke-dasharray="2 4"/>`).join("")}<path d="${bumpPath(pts)} L${e[0]} ${h} L8 ${h}Z" fill="${c}" opacity=".12"/><path d="${bumpPath(pts)}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${e[0]}" cy="${e[1]}" r="4.5" fill="var(--surface)" stroke="${c}" stroke-width="2.4"/></svg></section>`})():"";
   const tl=R.stages.map((s,i)=>{let r=(C.day[i]||[]).find(x=>x.n===n);const pos=r&&C.st[i]==="ok"?C.day[i].findIndex(y=>y.tot===r.tot)+1:null;
     if(!r){const pk=dbPick(R,n,i);if(pk)r={rd:isOpen(R,i)&&n!==myDt()?t("hidden"):pk,g:0,k:0}}
     return `<li class="${i===best?"best":""}"><span class="sn">T${s.n}</span><span class="dot" style="background:${tyCol(s.ty)}"></span><b>${r?esc(r.rd):"—"}</b><span class="p">${[pos?pos+"°":"",r&&r.g?r.g+"P":"",r&&r.k?r.k+"M":""].filter(Boolean).join(" · ")}</span></li>`}).join("");
   openSheet(`<div class="shh">${jersey(n)}<div class="t"><div class="eb">${t("ds")} · ${esc(n)}</div><h2>${esc(d.t)}</h2><div class="mono" style="font-size:13px;margin-top:4px;opacity:.9">${has?gcT(tt.t):""}</div></div></div>
-  <div class="shb"><div class="rings">${ring(has?p.pos:0,10,"gen",has?(p.pos===1?t("leader"):gapT(tt.t-sd[0].v)):t(jkind("gen")))}${ring(has?pv.pos:0,10,"verde",tt.g+" "+t("points"))}${ring(has?pp.pos:0,10,"pois",tt.p+" "+t("points"))}</div>
+  <div class="shb"><div class="rings">${ring(has?p.pos:0,DTS.length,"gen",has?(p.pos===1?t("leader"):gapT(tt.t-sd[0].v)):t(jkind("gen")))}${ring(has?pv.pos:0,DTS.length,"verde",tt.g+" "+t("points"))}${ring(has?pp.pos:0,DTS.length,"pois",tt.p+" "+t("points"))}</div>
   ${has?`<p class="note">${C.wins[n]} ${t("stageWin")}${best>=0?` · ${t("best")}: ${t("stage")} ${best+1} (${bp}°)`:""}</p>`:""}
   ${dups(R,n).map(x=>`<div class="msg err">${t("dupT")}: ${esc(x.rd)} (${x.st.map(q=>"T"+q).join(", ")})</div>`).join("")}
   ${spark}<div class="eb" style="margin:0 4px">${t("picks")}</div><ul class="tl">${tl}</ul></div>`,{"--k1":k[0]==="#f5f5f4"?"#c9d0da":k[0],"--k2":shade(k[0]==="#f5f5f4"?"#7f8a9b":k[0])});
@@ -950,14 +986,14 @@ Object.assign(T.it,{login:"Accedi",signup:"Registrati",email:"Email",password:"P
   badLogin:"Email o password non corretti.",notConfirmed:"Devi prima confermare l'email: controlla la tua casella di posta.",pwShort:"La password deve avere almeno 6 caratteri.",
   authErr:"Qualcosa è andato storto. Riprova tra poco.",welcome:"La lega di fanta-ciclismo",back:"Torna all'accesso",account:"Account",logout:"Esci",
   admin:"Organizzatore",dsLocked:"Hai già fatto delle scelte: per cambiare DS chiedi all'organizzatore.",closedErr:"Questa tappa è chiusa: non puoi più cambiare la scelta.",
-  nocfg:"Manca la configurazione di Supabase (config.js).",exists:"Esiste già un account con questa email: accedi."});
+  nocfg:"Manca la configurazione di Supabase (config.js).",google:"Continua con Google",or:"oppure",googleErr:"Accesso con Google non riuscito. Riprova o usa email e password.",exists:"Esiste già un account con questa email: accedi."});
 Object.assign(T.es,{login:"Entrar",signup:"Registrarse",email:"Email",password:"Contraseña",name:"Nombre",forgot:"¿Olvidaste la contraseña?",
   sendReset:"Enviar enlace",resetSent:"Te enviamos un email con el enlace para cambiar la contraseña.",newPw:"Nueva contraseña",savePw:"Guardar contraseña",
   pwSaved:"Contraseña actualizada.",checkEmail:"¡Registro hecho! Abre el email que te enviamos para confirmar la cuenta y después entra.",
   badLogin:"Email o contraseña incorrectos.",notConfirmed:"Primero tienes que confirmar el email: revisa tu bandeja de entrada.",pwShort:"La contraseña debe tener al menos 6 caracteres.",
   authErr:"Algo salió mal. Inténtalo de nuevo en un momento.",welcome:"La liga de fanta-ciclismo",back:"Volver a entrar",account:"Cuenta",logout:"Salir",
   admin:"Organizador",dsLocked:"Ya hiciste elecciones: para cambiar de DD pídeselo al organizador.",closedErr:"Esta etapa está cerrada: ya no puedes cambiar la elección.",
-  nocfg:"Falta la configuración de Supabase (config.js).",exists:"Ya existe una cuenta con este email: entra."});
+  nocfg:"Falta la configuración de Supabase (config.js).",google:"Continuar con Google",or:"o",googleErr:"No se pudo entrar con Google. Inténtalo de nuevo o usa email y contraseña.",exists:"Ya existe una cuenta con este email: entra."});
 
 let SB=null,AUTH={state:"loading",mode:"login",msg:null},SESSION=null,PROFILES=[],PICKCOUNT={},AUTHBUSY=false;
 const SITE=()=>location.origin+location.pathname;
@@ -965,44 +1001,49 @@ const SITE=()=>location.origin+location.pathname;
 async function loadAll(){
   if(!SB||!SESSION)return;
   try{
-    const [pr,pk,rs,cv,ct]=await Promise.all([
-      SB.from("profiles").select("id,display_name,ds,is_admin,created_at"),
-      SB.from("picks").select("user_id,race,stage,rider"),
-      SB.from("results").select("race,stage,riders"),
-      SB.rpc("pick_counts",{p_race:"vuelta"}),SB.rpc("pick_counts",{p_race:"tour"})]);
-    if(pr.error||pk.error||rs.error)throw pr.error||pk.error||rs.error;
-    PROFILES=pr.data;const o={};
-    pr.data.forEach(p=>o[p.id]={dt:p.ds,since:Date.parse(p.created_at)||0,name:p.display_name,vuelta:{},tour:{}});
-    pk.data.forEach(r=>{if(o[r.user_id]&&o[r.user_id][r.race])o[r.user_id][r.race][String(r.stage)]=r.rider});
-    PK=o;const rr={};rs.data.forEach(r=>rr[r.race+"_"+r.stage]={riders:r.riders});RESDB=rr;
-    PICKCOUNT={vuelta:Object.fromEntries((cv.data||[]).map(x=>[x.stage,x.n])),tour:Object.fromEntries((ct.data||[]).map(x=>[x.stage,x.n]))};
-    const me=pr.data.find(p=>p.id===ME);ADMIN=!!(me&&me.is_admin);DBS="on";CANW=true;
+    const [me,ml]=await Promise.all([SB.from("profiles").select("id,display_name,is_admin").eq("id",ME).maybeSingle(),
+      SB.from("members").select("league_id,kit,leagues(id,name,race,owner,invite_code)").eq("user_id",ME)]);
+    if(ml.error)throw ml.error;
+    MYPROFILE=me.data;ADMIN=!!(me.data&&me.data.is_admin);PROFILES=me.data?[me.data]:[];
+    LEAGUES=(ml.data||[]).filter(x=>x.leagues).map(x=>({...x.leagues,kit:x.kit}));
+    if(!isHist()&&!curLeague()){LID=LEAGUES.length?LEAGUES[0].id:"hist";ls.set("fb-lg",LID)}
+    if(LEAGUES.length){const {data:cnt}=await SB.from("members").select("league_id").in("league_id",LEAGUES.map(l=>l.id));
+      LEAGUES.forEach(l=>l.count=(cnt||[]).filter(c=>c.league_id===l.id).length)}
+    if(!isHist()){const lg=curLeague();
+      const [mm,pk,rs,pc]=await Promise.all([
+        SB.from("members").select("user_id,team_name,kit,joined_at,profiles(display_name)").eq("league_id",LID),
+        SB.from("picks").select("user_id,stage,rider").eq("league_id",LID),
+        SB.from("results").select("race,stage,riders").eq("race",lg.race),
+        SB.rpc("pick_counts",{p_league:LID})]);
+      if(mm.error||pk.error||rs.error)throw mm.error||pk.error||rs.error;
+      MEMBERS=mm.data;applyLeague();
+      const o={};MEMBERS.forEach(m=>o[m.user_id]={dt:UIDN[m.user_id],since:Date.parse(m.joined_at)||0,vuelta:{},tour:{}});
+      pk.data.forEach(r=>{if(o[r.user_id])o[r.user_id][lg.race][String(r.stage)]=r.rider});PK=o;
+      const rr={};rs.data.forEach(r=>rr[r.race+"_"+r.stage]={riders:r.riders});RESDB=rr;
+      PICKCOUNT={[lg.race]:Object.fromEntries((pc.data||[]).map(x=>[x.stage,x.n]))};
+    }else{MEMBERS=[];PK={};RESDB={};PICKCOUNT={};applyLeague()}
+    DBS="on";CANW=true;
   }catch(e){console.error(e);if(DBS!=="on")DBS="off"}
   render();
 }
 let reloadT=null;const reload=()=>{clearTimeout(reloadT);reloadT=setTimeout(loadAll,400)};
 
-async function claim(dt){MSG=null;const o=ownerOf(dt);if(o&&o!==ME){MSG=["err",t("takenErr")];render();return}
-  BUSY=true;render();const {error}=await SB.from("profiles").update({ds:dt}).eq("id",ME);BUSY=false;
-  if(error){MSG=["err",error.code==="23505"?t("takenErr"):t("saveErr")];render();return}
-  await loadAll();toast("✓ "+esc(dt))}
-async function unclaim(){MSG=null;BUSY=true;const {error}=await SB.from("profiles").update({ds:null}).eq("id",ME);BUSY=false;
-  if(error){toast(/ds_locked/.test(error.message)?t("dsLocked"):t("saveErr"));render();return}await loadAll()}
 async function savePick(val){
   const R=RACES[RID],me=myDt(),s=R.stages[PSEL];val=String(val||"").replace(/\s+/g," ").trim();
+  if(isHist())return;
   if(!val){MSG=["err",t("empty")];render();return}
   if(!isOpen(R,PSEL)){MSG=["err",t("closedErr")];render();return}
   const dup=usedList(R,me,PSEL).find(u=>norm(u.rd)===norm(val));
   if(dup){MSG=["err",t("usedErr").replace("{r}",esc(dup.rd)).replace("{n}",dup.n)];render();return}
   const known=riderNames().find(n=>norm(n)===norm(val));if(known)val=known;
   BUSY=true;render();
-  const {error}=await SB.from("picks").upsert({user_id:ME,race:R.id,stage:s.n,rider:val,updated_at:new Date().toISOString()},{onConflict:"user_id,race,stage"});
+  const {error}=await SB.from("picks").upsert({league_id:LID,user_id:ME,stage:s.n,rider:val,updated_at:new Date().toISOString()},{onConflict:"league_id,user_id,stage"});
   BUSY=false;
   if(error){MSG=["err",error.code==="23505"?t("usedErr").replace("{r}",esc(val)).replace(" {n}","").replace("{n}",""):error.code==="42501"?t("closedErr"):t("saveErr")];render();return}
   MSG=null;await loadAll();toast("✓ "+t("saved")+" · "+esc(val));
 }
-async function clearPick(){const R=RACES[RID];if(!isOpen(R,PSEL))return;
-  const {error}=await SB.from("picks").delete().match({user_id:ME,race:R.id,stage:R.stages[PSEL].n});if(error){toast(t("saveErr"));return}MSG=null;await loadAll()}
+async function clearPick(){const R=RACES[RID];if(isHist()||!isOpen(R,PSEL))return;
+  const {error}=await SB.from("picks").delete().match({league_id:LID,user_id:ME,stage:R.stages[PSEL].n});if(error){toast(t("saveErr"));return}MSG=null;await loadAll()}
 async function saveRes(f){
   const R=RACES[RID],i=+f.dataset.i,s=R.stages[i];const names=[...f.querySelectorAll("[data-rn]")].map(b=>b.dataset.rn);const riders={};
   for(let k=0;k<names.length;k++){const tv=parseT(f.querySelector("#rt"+k).value),out=f.querySelector("#ro"+k).checked;
@@ -1016,6 +1057,10 @@ async function saveRes(f){
 }
 
 /* ---------- auth screens ---------- */
+const GLOGO=`<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+async function googleLogin(){AUTHBUSY=true;AUTH.msg=null;render();
+  const {error}=await SB.auth.signInWithOAuth({provider:"google",options:{redirectTo:SITE(),queryParams:{prompt:"select_account"}}});
+  if(error){AUTHBUSY=false;AUTH.msg=["err",t("googleErr")];render()}else setTimeout(()=>{AUTHBUSY=false;render()},8000)}
 function vAuth(){
   const R=RACES[RID],s0=R.stages[0];const m=AUTH.mode,msg=AUTH.msg;
   if(AUTH.state==="nocfg")return `<div class="scr"><p class="note">${t("nocfg")}</p></div>`;
@@ -1024,7 +1069,8 @@ function vAuth(){
   let form;
   if(AUTH.state==="recovery")form=`<form id="af" data-m="recovery" class="authf"><h2>${t("newPw")}</h2>${field("pw","password",t("newPw"),"new-password",'minlength="6"')}<button class="cta press" ${AUTHBUSY?"disabled":""}>${t("savePw")}</button></form>`;
   else if(m==="reset")form=`<form id="af" data-m="reset" class="authf"><h2>${t("forgot")}</h2>${field("em","email",t("email"),"email")}<button class="cta press" ${AUTHBUSY?"disabled":""}>${t("sendReset")}</button><button type="button" class="lnk" data-am="login">${t("back")}</button></form>`;
-  else form=`<div class="lang" role="tablist" style="margin-bottom:14px"><button type="button" data-am="login" aria-pressed="${m==="login"}">${t("login")}</button><button type="button" data-am="signup" aria-pressed="${m==="signup"}">${t("signup")}</button></div>
+  else form=`<button type="button" class="gbtn press" data-google="1" ${AUTHBUSY?"disabled":""}>${GLOGO}<span>${t("google")}</span></button><div class="orl"><span>${t("or")}</span></div>
+    <div class="lang" role="tablist" style="margin-bottom:14px"><button type="button" data-am="login" aria-pressed="${m==="login"}">${t("login")}</button><button type="button" data-am="signup" aria-pressed="${m==="signup"}">${t("signup")}</button></div>
     <form id="af" data-m="${m}" class="authf">${m==="signup"?field("nm","text",t("name"),"name",'maxlength="40"'):""}${field("em","email",t("email"),"email")}${field("pw","password",t("password"),m==="signup"?"new-password":"current-password",'minlength="6"')}
     <button class="cta press" ${AUTHBUSY?"disabled":""}>${m==="signup"?t("signup"):t("login")}</button>${m==="login"?`<button type="button" class="lnk" data-am="reset">${t("forgot")}</button>`:""}</form>`;
   return `<section class="hero">${scene(s0,{riders:[jkind("gen"),"verde","pois"]})}<div class="ov"><div class="brand">Fanta<i>Bike</i></div><p style="margin:4px 0 0;opacity:.8">${t("welcome")} · ${esc(R.name)}</p></div></section>
@@ -1047,7 +1093,7 @@ async function submitAuth(f){
   AUTHBUSY=false;render();
 }
 function accountSheet(){
-  const me=PROFILES.find(p=>p.id===ME)||{};const ds=myDt();
+  const me=MYPROFILE||{};const ds=isHist()?null:myDt();
   openSheet(`<div style="padding:4px 16px 0"><div class="card me" style="margin-top:6px">${ds?jersey(ds):jersey("neutral")}<div class="t"><div class="eb">${t("account")}${ADMIN?" · "+t("admin"):""}</div><b>${esc(me.display_name||"")}</b><small class="muted">${esc((SESSION&&SESSION.user.email)||"")}</small>${ds?`<small class="muted" style="display:block">${t("ds")}: ${esc(ds)}</small>`:""}</div></div>
   <div style="display:grid;gap:10px;margin-top:14px"><button class="cta sec press" data-tab="rules" data-close="1">${t("rulesT")}</button><button class="cta press" id="lo" style="background:var(--kom);color:#fff">${t("logout")}</button></div></div>`);
   $("#lo").onclick=async()=>{closeSheet();await SB.auth.signOut()}}
@@ -1055,26 +1101,171 @@ function accountSheet(){
 /* ---------- boot ---------- */
 (async()=>{
   await 0; // let the shell finish defining itself
+  try{const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search);
+    if(h.get("error")||q.get("error")){AUTH.msg=["err",t("googleErr")];history.replaceState(null,"",location.pathname)}}catch(e){}
+  try{const q=new URLSearchParams(location.search).get("join");if(q){localStorage.setItem("fb-join",q.toUpperCase());history.replaceState(null,"",location.pathname)}
+    const j=localStorage.getItem("fb-join");if(j){JOIN=j;TAB="join"}}catch(e){}
   if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY||!window.supabase){AUTH.state="nocfg";DBS="off";render();return}
   SB=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   SB.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>{
     SESSION=session;ME=session?session.user.id:null;
     if(ev==="PASSWORD_RECOVERY"){AUTH.state="recovery";render();return}
-    if(session&&AUTH.state!=="recovery"){const was=AUTH.state;AUTH.state="in";if(was!=="in"){AUTH.msg=null;DBS="loading";loadAll()}else render()}
+    if(session&&AUTH.state!=="recovery"){const was=AUTH.state;AUTH.state="in";if(was!=="in"){AUTH.msg=null;DBS="loading";loadAll().then(()=>{if(JOIN&&TAB==="join")loadPreview()})}else render()}
     else if(!session){AUTH.state="out";PK={};RESDB={};PROFILES=[];DBS="loading";render()}
   },0)});
   const {data}=await SB.auth.getSession();
   if(!data.session&&AUTH.state==="loading"){AUTH.state="out";render()}
   SB.channel("fb").on("postgres_changes",{event:"*",schema:"public",table:"picks"},reload)
     .on("postgres_changes",{event:"*",schema:"public",table:"results"},reload)
-    .on("postgres_changes",{event:"*",schema:"public",table:"profiles"},reload).subscribe();
+    .on("postgres_changes",{event:"*",schema:"public",table:"members"},reload)
+    .on("postgres_changes",{event:"*",schema:"public",table:"leagues"},reload).subscribe();
   setInterval(()=>{if(AUTH.state==="in"&&!document.hidden)loadAll()},60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&AUTH.state==="in")loadAll()});
 })();
 
+/* ---------- leagues ---------- */
+Object.assign(T.it,{leagues:"Le mie leghe",histLeague:"Lega storica · Vuelta 2026",histNote:"Questa è la lega storica del file Excel: si può solo consultare. Crea o entra in una lega per scegliere i corridori.",
+  newLeague:"Crea una lega",joinLeague:"Entra con un codice",leagueName:"Nome della lega",raceL:"Corsa",yourTeam:"La tua squadra",teamName:"Nome della squadra",
+  kitT:"Maglia",base:"Colore principale",accent:"Secondo colore",pattern:"Disegno",create:"Crea lega",join:"Entra nella lega",invite:"Invita amici",
+  inviteTxt:"Manda questo link ai tuoi amici: si registrano, scelgono nome e maglia ed entrano nella lega.",copy:"Copia link",copied:"Link copiato",share:"Condividi",
+  code:"Codice",settings:"Impostazioni lega",myTeam:"La mia squadra",kick:"Espelli",kickQ:"Espellere {n}? Le sue scelte in questa lega verranno cancellate.",
+  confirm:"Conferma",cancel:"Annulla",leave:"Esci dalla lega",leaveQ:"Vuoi uscire dalla lega? Le tue scelte in questa lega verranno cancellate.",
+  deleteL:"Elimina lega",deleteQ:"Eliminare la lega per tutti? Non si può annullare.",members:"Partecipanti",owner:"creatore",raceClosed:"chiusa",
+  codePh:"Es. BC7A047D",badCode:"Codice non valido: controlla il link o il codice.",teamTaken:"Questo nome squadra è già usato in questa lega.",
+  raceLocked:"Non puoi cambiare corsa: qualcuno ha già fatto delle scelte.",noLeagues:"Gioca con i tuoi amici",noLeaguesTxt:"Crea una lega e manda il link, oppure entra in quella di un amico.",
+  teams_n:"{n} squadre",saveTeam:"Salva squadra",saveL:"Salva",joinT:"Ti hanno invitato",joinBy:"creata da {o}",already:"Sei già in questa lega.",
+  sub_teams:"{n} squadre in gara",inviteMsg:"Entra nella mia lega di FantaBike: {l}",full:"La lega è piena."});
+Object.assign(T.es,{leagues:"Mis ligas",histLeague:"Liga histórica · Vuelta 2026",histNote:"Esta es la liga histórica del Excel: solo se puede consultar. Crea o únete a una liga para elegir corredores.",
+  newLeague:"Crear una liga",joinLeague:"Unirme con un código",leagueName:"Nombre de la liga",raceL:"Carrera",yourTeam:"Tu equipo",teamName:"Nombre del equipo",
+  kitT:"Camiseta",base:"Color principal",accent:"Segundo color",pattern:"Diseño",create:"Crear liga",join:"Unirme a la liga",invite:"Invitar amigos",
+  inviteTxt:"Mándales este link a tus amigos: se registran, eligen nombre y camiseta y entran a la liga.",copy:"Copiar link",copied:"Link copiado",share:"Compartir",
+  code:"Código",settings:"Ajustes de la liga",myTeam:"Mi equipo",kick:"Expulsar",kickQ:"¿Expulsar a {n}? Se borrarán sus elecciones en esta liga.",
+  confirm:"Confirmar",cancel:"Cancelar",leave:"Salir de la liga",leaveQ:"¿Quieres salir de la liga? Se borrarán tus elecciones en esta liga.",
+  deleteL:"Eliminar liga",deleteQ:"¿Eliminar la liga para todos? No se puede deshacer.",members:"Participantes",owner:"creador",raceClosed:"cerrada",
+  codePh:"Ej. BC7A047D",badCode:"Código no válido: revisa el link o el código.",teamTaken:"Ese nombre de equipo ya está en uso en esta liga.",
+  raceLocked:"No puedes cambiar la carrera: alguien ya hizo elecciones.",noLeagues:"Juega con tus amigos",noLeaguesTxt:"Crea una liga y manda el link, o únete a la de un amigo.",
+  teams_n:"{n} equipos",saveTeam:"Guardar equipo",saveL:"Guardar",joinT:"Te invitaron",joinBy:"creada por {o}",already:"Ya estás en esta liga.",
+  sub_teams:"{n} equipos en carrera",inviteMsg:"Únete a mi liga de FantaBike: {l}",full:"La liga está llena."});
+
+const HISTDTS=DTS.slice(),HISTKIT=JSON.parse(JSON.stringify(KIT));
+let LEAGUES=[],LID=ls.get("fb-lg")||"hist",MEMBERS=[],UIDN={},KITD=null,JOIN=null,JOINP=null,CONFIRM=null,ADMINR={},MYPROFILE=null;
+const isHist=()=>LID==="hist";
+const curLeague=()=>LEAGUES.find(l=>l.id===LID)||null;
+const PALETTE=["#d90a1e","#ff6b00","#ffd000","#16a34a","#0ea5e9","#1f6feb","#4338ca","#7c3aed","#db2777","#111827","#6b7280","#f5f5f4"];
+const PATTERNS=["sash","band","split","hoops","chev","stripes","sleeves","dots"];
+const raceOpen=r=>RACES[r].stages.some(s=>Date.now()<lockAt(s));
+
+function setKit(obj){Object.keys(KIT).forEach(k=>delete KIT[k]);Object.assign(KIT,obj)}
+function applyLeague(){
+  if(isHist()){RID="vuelta";RACES.vuelta.res=VUELTA_DATA.res;DTS=HISTDTS.slice();setKit(HISTKIT);return}
+  const lg=curLeague();if(!lg){if(DBS!=="on")return;LID="hist";return applyLeague()}
+  RID=lg.race;RACES.vuelta.res=[];
+  const seen={},kits={},dts=[];UIDN={};
+  MEMBERS.slice().sort((a,b)=>Date.parse(a.joined_at)-Date.parse(b.joined_at)).forEach(m=>{
+    let n=((m.profiles&&m.profiles.display_name)||m.team_name||"?").trim().slice(0,24);if(seen[n]){let k=2;while(seen[n+" "+k])k++;n=n+" "+k}seen[n]=1;
+    const k=m.kit||{};kits[n]=[k.b||"#1f6feb",k.a||"#ffffff",PATTERNS.includes(k.p)?k.p:"band"];dts.push({n,t:m.team_name,uid:m.user_id});UIDN[m.user_id]=n});
+  DTS=dts;setKit(kits);
+}
+function switchLeague(id){LID=id;ls.set("fb-lg",id);SEL=null;HL=null;PSEL=null;MSG=null;LASTTAB=null;closeSheet();window.scrollTo(0,0);
+  if(isHist()){applyLeague();render()}else{DBS="loading";render();loadAll()}}
+
+/* ---------- kit editor ---------- */
+function kitEditor(){const k=KITD;KIT.__draft=[k.b,k.a,k.p];
+  const sw=(attr,cur)=>PALETTE.map(c=>`<button type="button" class="sw press" data-${attr}="${c}" aria-pressed="${cur===c}" aria-label="${c}" style="--c:${c}"></button>`).join("");
+  return `<div class="kited"><div class="kprev" id="kprev">${jersey("__draft")}</div><div class="kctl">
+   <div class="eb">${t("base")}</div><div class="sws">${sw("kb",k.b)}</div>
+   <div class="eb">${t("accent")}</div><div class="sws">${sw("ka",k.a)}</div>
+   <div class="eb">${t("pattern")}</div><div class="pats">${PATTERNS.map(p=>{KIT.__p=[k.b,k.a,p];return `<button type="button" class="press" data-kp="${p}" aria-pressed="${k.p===p}">${jersey("__p",{noshadow:1})}</button>`}).join("")}</div></div></div>`}
+function refreshKit(){const e=document.querySelector(".kited");if(e)e.outerHTML=kitEditor()}
+function randomKit(){const r=Math.random;const b=PALETTE[Math.floor(r()*PALETTE.length)];let a=PALETTE[Math.floor(r()*PALETTE.length)];if(a===b)a=b==="#f5f5f4"?"#111827":"#f5f5f4";return{b,a,p:PATTERNS[Math.floor(r()*PATTERNS.length)]}}
+
+/* ---------- screens ---------- */
+function vNewLeague(){
+  if(!KITD)KITD=randomKit();const err=MSG&&MSG[2]==="lg"?`<div class="msg ${MSG[0]}">${MSG[1]}</div>`:"";
+  const rc=r=>{const R=RACES[r],open=raceOpen(r);return `<label class="rcard ${open?"":"off"}"><input type="radio" name="race" value="${r}" ${open?"":"disabled"} ${r==="tour"?"checked":""}>${jersey(R.lead,{noshadow:1})}<span><b>${esc(R.name)}</b><small>${R.sub}${open?"":" · "+t("raceClosed")}</small></span></label>`};
+  return `${largeTitle(t("newLeague"))}<form id="lf" class="card pf" autocomplete="off">
+   <label class="af"><span>${t("leagueName")}</span><input id="lname" name="lname" maxlength="40" required placeholder="Es. Lega del Lunedì"></label>
+   <div class="eb">${t("raceL")}</div><div class="rcs">${rc("tour")}${rc("vuelta")}</div>
+   <div class="eb" style="margin-top:6px">${t("yourTeam")}</div>
+   <label class="af"><span>${t("teamName")}</span><input id="tname" name="tname" maxlength="30" required></label>
+   ${kitEditor()}${err}<button class="cta press" ${BUSY?"disabled":""}>${t("create")}</button></form>`;
+}
+function vJoin(){
+  if(!KITD)KITD=randomKit();const err=MSG&&MSG[2]==="lg"?`<div class="msg ${MSG[0]}">${MSG[1]}</div>`:"";
+  if(!JOIN)return `${largeTitle(t("joinLeague"))}<form id="cf" class="card pf" autocomplete="off"><label class="af"><span>${t("code")}</span><input id="jcode" name="jcode" maxlength="12" required placeholder="${t("codePh")}" style="text-transform:uppercase"></label>${err}<button class="cta press">${t("join")}</button></form>`;
+  if(!JOINP)return `${largeTitle(t("joinT"))}<p class="note">${t("loading")}</p>`;
+  if(JOINP.bad)return `${largeTitle(t("joinT"))}<p class="msg err">${t("badCode")}</p><button class="cta sec press" data-jreset="1">${t("joinLeague")}</button>`;
+  const R=RACES[JOINP.race];
+  return `${largeTitle(t("joinT"))}<section class="card me">${jersey(R.lead)}<div class="t"><div class="eb">${esc(R.name)} · ${t("teams_n").replace("{n}",JOINP.members)}</div><b>${esc(JOINP.name)}</b><small class="muted">${t("joinBy").replace("{o}",esc(JOINP.owner_name||""))}</small></div></section>
+  ${JOINP.already?`<p class="note">${t("already")}</p><button class="cta press" data-lg="${JOINP.id}">${esc(JOINP.name)}</button>`:
+  `<form id="jf" class="card pf" autocomplete="off"><div class="eb">${t("yourTeam")}</div><label class="af"><span>${t("teamName")}</span><input id="tname" name="tname" maxlength="30" required></label>${kitEditor()}${err}<button class="cta press" ${BUSY?"disabled":""}>${t("join")}</button></form>`}`;
+}
+function leagueCard(R,C){
+  if(isHist())return `<section class="card lgc"><div class="t"><div class="eb">${t("leagues")}</div><b>${t("histLeague")}</b><small class="muted">${t("histNote")}</small></div></section>${noLeaguesCta()}`;
+  const lg=curLeague();if(!lg)return "";
+  return `<section class="card lgc"><div class="t"><div class="eb">${esc(RACES[lg.race].name)} · ${t("teams_n").replace("{n}",DTS.length)}</div><b>${esc(lg.name)}</b></div>
+   <div class="lgb"><button class="cta press" data-invite="1">${t("invite")}</button><button class="cta sec press" data-lset="1">${lg.owner===ME?t("settings"):t("myTeam")}</button></div></section>`;
+}
+function noLeaguesCta(){if(LEAGUES.length)return "";return `<section class="card cta-card"><h2>${t("noLeagues")}</h2><p class="muted">${t("noLeaguesTxt")}</p><div class="lgb"><button class="cta press" data-tab="newl">${t("newLeague")}</button><button class="cta sec press" data-tab="join">${t("joinLeague")}</button></div></section>`}
+function leagueSheet(){
+  const row=(id,name,sub,kind)=>`<button class="opt press" data-lg="${id}">${jersey(kind,{noshadow:1})}<span><b>${esc(name)}</b><small>${sub}</small></span>${LID===id?'<span class="ck">✓</span>':""}</button>`;
+  openSheet(`<div style="padding:4px 16px 0"><h2 style="font-size:26px;margin:4px 0 12px">${t("leagues")}</h2>
+  <div class="card">${LEAGUES.map(l=>row(l.id,l.name,`${RACES[l.race].name} · ${t("teams_n").replace("{n}",l.count||1)}`,RACES[l.race].lead)).join("")}${row("hist",t("histLeague"),"Excel · 10","rossa")}</div>
+  <div style="display:grid;gap:10px;margin-top:14px"><button class="cta press" data-tab="newl" data-close="1">${t("newLeague")}</button><button class="cta sec press" data-tab="join" data-close="1">${t("joinLeague")}</button></div></div>`);
+}
+function inviteSheet(){const lg=curLeague();if(!lg)return;const link=SITE()+"?join="+lg.invite_code;
+  openSheet(`<div style="padding:4px 16px 0"><h2 style="font-size:26px;margin:4px 0 6px">${t("invite")}</h2><p class="muted" style="margin:0 0 12px">${t("inviteTxt")}</p>
+  <div class="card" style="padding:14px;display:grid;gap:10px"><div class="eb">${t("code")}: <span class="mono" style="color:var(--ink);font-size:15px">${lg.invite_code}</span></div>
+  <input id="ilink" class="mono" readonly value="${esc(link)}" style="width:100%;font-size:13px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink)">
+  <div class="lgb"><button class="cta press" id="icopy">${t("copy")}</button>${navigator.share?`<button class="cta sec press" id="ishare">${t("share")}</button>`:""}</div></div></div>`);
+  $("#icopy").onclick=async()=>{const i=$("#ilink");try{await navigator.clipboard.writeText(link);toast("✓ "+t("copied"))}catch(e){i.focus();i.select()}};
+  const sh=$("#ishare");if(sh)sh.onclick=()=>navigator.share({title:"FantaBike",text:t("inviteMsg").replace("{l}",lg.name),url:link}).catch(()=>{});
+}
+function settingsSheet(){
+  const lg=curLeague();if(!lg)return;const own=lg.owner===ME;const me=MEMBERS.find(m=>m.user_id===ME)||{};
+  KITD=Object.assign({b:"#1f6feb",a:"#ffffff",p:"band"},me.kit||{});const err=MSG&&MSG[2]==="set"?`<div class="msg ${MSG[0]}">${MSG[1]}</div>`:"";
+  const conf=(key,q,btn)=>CONFIRM===key?`<div class="msg err">${q}</div><div class="lgb"><button type="button" class="cta press" style="background:var(--kom);color:#fff" data-do="${key}">${t("confirm")}</button><button type="button" class="cta sec press" data-cf="">${t("cancel")}</button></div>`:btn;
+  openSheet(`<div style="padding:4px 16px 0;display:grid;gap:14px">
+   ${own?`<form id="sf" class="card pf"><h2 style="font-size:24px">${t("settings")}</h2><label class="af"><span>${t("leagueName")}</span><input id="lname" maxlength="40" required value="${esc(lg.name)}"></label>
+     <div class="eb">${t("raceL")}</div><div class="rcs">${["tour","vuelta"].map(r=>`<label class="rcard ${raceOpen(r)?"":"off"}"><input type="radio" name="race" value="${r}" ${lg.race===r?"checked":""} ${raceOpen(r)||lg.race===r?"":"disabled"}>${jersey(RACES[r].lead,{noshadow:1})}<span><b>${esc(RACES[r].name)}</b><small>${RACES[r].sub}</small></span></label>`).join("")}</div>
+     ${err}<button class="cta press">${t("saveL")}</button></form>`:""}
+   <form id="tf" class="card pf"><h2 style="font-size:24px">${t("myTeam")}</h2><label class="af"><span>${t("teamName")}</span><input id="tname" maxlength="30" required value="${esc(me.team_name||"")}"></label>${kitEditor()}<button class="cta press">${t("saveTeam")}</button></form>
+   <section class="card"><div class="eb" style="padding:14px 14px 4px">${t("members")} · ${MEMBERS.length}</div>${MEMBERS.map(m=>{const n=UIDN[m.user_id];const k="kick:"+m.user_id;
+     return `<div class="mrow">${jersey(n,{noshadow:1})}<span><b>${esc(m.team_name)}</b><small>${esc(n)}${m.user_id===lg.owner?" · "+t("owner"):""}</small></span>${own&&m.user_id!==ME?(CONFIRM===k?"":`<button class="lnk" style="color:var(--kom)" data-cf="${k}">${t("kick")}</button>`):""}</div>${CONFIRM===k?`<div style="padding:0 14px 12px;display:grid;gap:8px">${conf(k,t("kickQ").replace("{n}",esc(n)),"")}</div>`:""}`}).join("")}</section>
+   <div style="display:grid;gap:8px">${own?conf("delete",t("deleteQ"),`<button class="cta sec press" style="color:var(--kom)" data-cf="delete">${t("deleteL")}</button>`):conf("leave",t("leaveQ"),`<button class="cta sec press" style="color:var(--kom)" data-cf="leave">${t("leave")}</button>`)}</div></div>`);
+}
+
+/* ---------- actions ---------- */
+const errMsg=e=>{const m=(e&&(e.message||""))+"";return e&&e.code==="23505"?t("teamTaken"):/bad_code/.test(m)?t("badCode"):/race_locked/.test(m)?t("raceLocked"):/league_full/.test(m)?t("full"):t("saveErr")};
+async function createLeague(f){const name=f.lname.value.trim(),race=(f.querySelector("input[name=race]:checked")||{}).value,team=f.tname.value.trim();
+  if(!name||!team||!race)return;BUSY=true;MSG=null;render();
+  const {data,error}=await SB.rpc("create_league",{p_name:name,p_race:race,p_team:team,p_kit:KITD});BUSY=false;
+  if(error){MSG=["err",errMsg(error),"lg"];render();return}
+  KITD=null;LID=data;ls.set("fb-lg",data);TAB="home";await loadAll();inviteSheet()}
+async function loadPreview(){JOINP=null;render();const {data,error}=await SB.rpc("league_preview",{p_code:JOIN});
+  JOINP=error||!data||!data.length?{bad:1}:data[0];render()}
+async function joinLeague(f){const team=f.tname.value.trim();if(!team)return;BUSY=true;MSG=null;render();
+  const {data,error}=await SB.rpc("join_league",{p_code:JOIN,p_team:team,p_kit:KITD});BUSY=false;
+  if(error){MSG=["err",errMsg(error),"lg"];render();return}
+  KITD=null;JOIN=null;JOINP=null;try{localStorage.removeItem("fb-join")}catch(e){}LID=data;ls.set("fb-lg",data);TAB="home";await loadAll();toast("✓ "+t("join"))}
+async function saveLeague(f){const lg=curLeague();const race=(f.querySelector("input[name=race]:checked")||{}).value||lg.race;
+  const {error}=await SB.from("leagues").update({name:f.lname.value.trim(),race}).eq("id",lg.id);
+  if(error){MSG=["err",errMsg(error),"set"];settingsSheet();return}MSG=null;closeSheet();await loadAll();toast("✓ "+t("saveL"))}
+async function saveTeam(f){const {error}=await SB.from("members").update({team_name:f.tname.value.trim(),kit:KITD}).match({league_id:LID,user_id:ME});
+  if(error){toast(errMsg(error));return}closeSheet();await loadAll();toast("✓ "+t("saveTeam"))}
+async function doConfirm(key){CONFIRM=null;let r;
+  if(key.startsWith("kick:"))r=await SB.from("members").delete().match({league_id:LID,user_id:key.slice(5)});
+  else if(key==="leave")r=await SB.from("members").delete().match({league_id:LID,user_id:ME});
+  else if(key==="delete")r=await SB.from("leagues").delete().eq("id",LID);
+  if(r&&r.error){toast(t("saveErr"));return}
+  if(key==="leave"||key==="delete"){closeSheet();LID="hist";ls.set("fb-lg","hist")}
+  await loadAll();if(key.startsWith("kick:"))settingsSheet()}
+async function loadAdminRiders(race,stage){const k=race+"_"+stage;if(ADMINR[k])return;ADMINR[k]=[];
+  const {data}=await SB.rpc("riders_picked",{p_race:race,p_stage:stage});ADMINR[k]=(data||[]).map(x=>x.rider);render()}
+
 /* ---------- shell ---------- */
-const TABS=["home","pick","cls","stg","teams","rules"];
-const TITLES={home:null,pick:"pick",cls:"cls",stg:"stg",teams:"teams",rules:"rulesT"};
+const TABS=["home","pick","cls","stg","teams","rules","newl","join"];
+const TITLES={home:null,pick:"pick",cls:"cls",stg:"stg",teams:"teams",rules:"rulesT",newl:"newLeague",join:"joinLeague"};
 let LASTTAB=null;
 function render(){
   document.documentElement.dataset.race=RID;document.documentElement.lang=L;
@@ -1082,28 +1273,37 @@ function render(){
   if(AUTH.state!=="in"){document.body.classList.add("out");$("#rc").innerHTML=`${jersey(R.lead,{noshadow:1})}<b>${esc(R.short)}</b><i>▼</i>`;$("#lb").textContent=L.toUpperCase();$("#tb").innerHTML="";$("#abt").textContent="FantaBike";
     const f=document.getElementById("af"),keep=f?[...f.querySelectorAll("input")].map(x=>[x.id,x.value]):[];$("#m").innerHTML=vAuth();keep.forEach(([id,v])=>{const x=document.getElementById(id);if(x)x.value=v});return}
   document.body.classList.remove("out");const C=compute(R);
-  $("#rc").innerHTML=`${jersey(R.lead,{noshadow:1})}<b>${esc(R.short)}</b><i>▼</i>`;
+  const lg=curLeague();$("#rc").innerHTML=`${jersey(R.lead,{noshadow:1})}<b>${esc(isHist()?R.short:(lg?lg.name:"…"))}</b><i>▼</i>`;
   $("#lb").textContent=L.toUpperCase();
   $("#qb").setAttribute("aria-pressed",TAB==="rules");
   $("#abt").textContent=TITLES[TAB]?t(TITLES[TAB]):"FantaBike";
   $("#riders").innerHTML=riderNames().map(n=>`<option value="${esc(n)}">`).join("");
   const inp=document.getElementById("rin"),keep=inp?{v:inp.value,f:document.activeElement===inp,st:PSEL,r:RID}:null;
   const open=R.stages.some((s,i)=>isOpen(R,i)&&myDt()&&!dbPick(R,myDt(),i));
-  $("#tb").innerHTML=TABS.filter(k=>k!=="rules").map(k=>`<button class="press" data-tab="${k}" ${TAB===k?'aria-current="page"':""}><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true">${icon(k)}</svg></span>${t(k)}${k==="pick"&&open?'<span class="bd">!</span>':""}</button>`).join("");
+  $("#tb").innerHTML=["home","pick","cls","stg","teams"].map(k=>`<button class="press" data-tab="${k}" ${TAB===k?'aria-current="page"':""}><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true">${icon(k)}</svg></span>${t(k)}${k==="pick"&&open?'<span class="bd">!</span>':""}</button>`).join("");
   const m=$("#m");const anim=LASTTAB!==TAB;LASTTAB=TAB;
-  m.innerHTML=`<div class="scr ${anim?"in":""}">${{home:vHome,pick:vPick,cls:vCls,stg:vStg,teams:vTeams,rules:vRules}[TAB](R,C)}</div>`;
+  const V={home:vHome,pick:vPick,cls:vCls,stg:vStg,teams:vTeams,rules:vRules,newl:vNewLeague,join:vJoin};
+  m.innerHTML=`<div class="scr ${anim?"in":""}">${DBS==="loading"&&!isHist()&&!["newl","join","rules"].includes(TAB)?`<p class="note">${t("loading")}</p>`:V[TAB](R,C)}</div>`;
   const ni=document.getElementById("rin");if(ni&&keep&&keep.st===PSEL&&keep.r===RID){ni.value=keep.v;if(keep.f)ni.focus()}
   const b=document.querySelector('#strip [aria-pressed="true"]');if(b)b.scrollIntoView({inline:"center",block:"nearest"});
   onScroll();
 }
 function go(tab){TAB=tab;if(location.hash!=="#"+tab)history.replaceState(null,"","#"+tab);window.scrollTo(0,0)}
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-am],[data-acct],[data-l],[data-race],[data-tab],[data-j],[data-s],[data-dt],[data-hl],[data-go],[data-claim],[data-unclaim],[data-ps],[data-clear],[data-gopick],[data-sheet]");
+  const b=e.target.closest("[data-google],[data-am],[data-acct],[data-l],[data-race],[data-tab],[data-j],[data-s],[data-dt],[data-hl],[data-go],[data-claim],[data-unclaim],[data-ps],[data-clear],[data-gopick],[data-sheet],[data-lg],[data-invite],[data-lset],[data-kb],[data-ka],[data-kp],[data-cf],[data-do],[data-jreset]");
   if(!b||b===document.documentElement)return;vib();
+  if(b.dataset.google){googleLogin();return}
   if(b.dataset.am){AUTH.mode=b.dataset.am;AUTH.msg=null;render();return}
   if(b.dataset.acct){accountSheet();return}
   if(b.dataset.close)closeSheet();
-  if(b.dataset.sheet){b.dataset.sheet==="race"?raceSheet():langSheet();return}
+  if(b.dataset.sheet){if(b.dataset.sheet==="lang")langSheet();else if(AUTH.state==="in")leagueSheet();return}
+  if(b.dataset.lg){switchLeague(b.dataset.lg);TAB="home";render();return}
+  if(b.dataset.invite){inviteSheet();return}
+  if(b.dataset.lset){CONFIRM=null;MSG=null;settingsSheet();return}
+  if(b.dataset.kb||b.dataset.ka||b.dataset.kp){if(b.dataset.kb)KITD.b=b.dataset.kb;if(b.dataset.ka)KITD.a=b.dataset.ka;if(b.dataset.kp)KITD.p=b.dataset.kp;refreshKit();return}
+  if(b.dataset.cf!==undefined&&b.dataset.cf!==null&&b.hasAttribute("data-cf")){const sc=$("#sh").scrollTop;CONFIRM=b.dataset.cf||null;settingsSheet();$("#sh").scrollTop=sc;return}
+  if(b.dataset.do){doConfirm(b.dataset.do);return}
+  if(b.dataset.jreset){JOIN=null;JOINP=null;try{localStorage.removeItem("fb-join")}catch(e){}render();return}
   if(b.dataset.claim){if(!b.disabled)claim(b.dataset.claim);return}
   if(b.dataset.unclaim){unclaim();return}
   if(b.dataset.clear){clearPick();return}
@@ -1113,7 +1313,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.l){L=b.dataset.l;ls.set("fb-l",L);closeSheet()}
   else if(b.dataset.race){RID=b.dataset.race;ls.set("fb-r",RID);SEL=null;HL=null;PSEL=null;closeSheet();LASTTAB=null;window.scrollTo(0,0)}
   else if(b.dataset.s&&b.dataset.tab){SEL=+b.dataset.s;go(b.dataset.tab)}
-  else if(b.dataset.tab){go(b.dataset.tab)}
+  else if(b.dataset.tab){if(b.dataset.tab==="join"){JOIN=null;JOINP=null}if(b.dataset.tab==="newl"||b.dataset.tab==="join"){KITD=null}go(b.dataset.tab)}
   else if(b.dataset.go){if(b.dataset.j)CJ=b.dataset.j;go(b.dataset.go)}
   else if(b.dataset.j){CJ=b.dataset.j}
   else if(b.dataset.s){SEL=+b.dataset.s}
@@ -1121,7 +1321,10 @@ document.addEventListener("click",e=>{
   else if(b.dataset.dt){openDT(b.dataset.dt);return}
   render();
 });
-document.addEventListener("submit",e=>{if(e.target.id==="pf"){e.preventDefault();savePick(e.target.rin.value)}else if(e.target.id==="rf"){e.preventDefault();saveRes(e.target)}else if(e.target.id==="af"){e.preventDefault();submitAuth(e.target)}});
+document.addEventListener("submit",e=>{const id=e.target.id;
+  if(["lf","jf","cf","sf","tf"].includes(id)){e.preventDefault();const f=e.target;
+    if(id==="lf")createLeague(f);else if(id==="jf")joinLeague(f);else if(id==="sf")saveLeague(f);else if(id==="tf")saveTeam(f);
+    else{JOIN=f.jcode.value.trim().toUpperCase();loadPreview()}return}if(e.target.id==="pf"){e.preventDefault();savePick(e.target.rin.value)}else if(e.target.id==="rf"){e.preventDefault();saveRes(e.target)}else if(e.target.id==="af"){e.preventDefault();submitAuth(e.target)}});
 $("#scrim").onclick=closeSheet;document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 function onScroll(){$("#ab").classList.toggle("scrolled",window.scrollY>(TAB==="home"?160:50))}
 window.addEventListener("scroll",onScroll,{passive:true});
