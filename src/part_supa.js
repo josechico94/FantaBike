@@ -92,8 +92,10 @@ function vAuth(){
     <div class="lang" role="tablist" style="margin-bottom:14px"><button type="button" data-am="login" aria-pressed="${m==="login"}">${t("login")}</button><button type="button" data-am="signup" aria-pressed="${m==="signup"}">${t("signup")}</button></div>
     <form id="af" data-m="${m}" class="authf">${m==="signup"?field("nm","text",t("name"),"name",'maxlength="40"'):""}${field("em","email",t("email"),"email")}${field("pw","password",t("password"),m==="signup"?"new-password":"current-password",'minlength="6"')}
     <button class="cta press" ${AUTHBUSY?"disabled":""}>${m==="signup"?t("signup"):t("login")}</button>${m==="login"?`<button type="button" class="lnk" data-am="reset">${t("forgot")}</button>`:""}</form>`;
-  return `<section class="hero">${scene(s0,{riders:[jkind("gen"),"verde","pois"]})}<div class="ov"><div class="brandlogo"><img src="assets/logo.png" alt="TriCrown · The Grand Tour Game" width="900" height="565"></div><p style="margin:4px 0 0;opacity:.8">${t("welcome")} · ${esc(R.name)}</p></div></section>
-  <div class="scr"><section class="card" style="padding:16px">${msg?`<div class="msg ${msg[0]}" style="margin-bottom:12px">${msg[1]}</div>`:""}${form}</section></div>`;
+  return `<section class="auth"><div class="aroad" aria-hidden="true"><svg viewBox="0 0 1000 120" preserveAspectRatio="none"><path d="M0 70 C250 40 400 100 620 60 S900 40 1000 55" stroke="#e8308f" stroke-width="7"/><path d="M0 84 C260 54 420 112 640 74 S900 56 1000 70" stroke="#f7b500" stroke-width="5"/><path d="M0 96 C270 68 440 122 660 88 S910 70 1000 84" stroke="#e3241b" stroke-width="3.5"/></svg></div>
+   <img class="alogo" src="assets/logo.png" alt="TriCrown · The Grand Tour Game" width="900" height="565">
+   <p class="atag"><span style="color:#e8308f">GIRO</span> · <span style="color:#e0a800">TOUR</span> · <span style="color:#e3241b">VUELTA</span></p>
+   <div class="acard">${msg?`<div class="msg ${msg[0]}" style="margin-bottom:12px">${msg[1]}</div>`:""}${form}</div></section>`;
 }
 async function submitAuth(f){
   const m=f.dataset.m,em=f.em?f.em.value.trim():"",pw=f.pw?f.pw.value:"",nm=f.nm?f.nm.value.trim():"";

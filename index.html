@@ -435,42 +435,62 @@ body.out .racechip{pointer-events:none}
 /* ---------- intro ---------- */
 #intro{position:fixed;inset:0;z-index:100;overflow:hidden;display:grid;place-items:center;cursor:pointer;
   background:radial-gradient(120% 80% at 50% 35%,#ffffff 0%,#f4f1ff 45%,#e9edf6 100%);transition:opacity .6s var(--ease),transform .6s var(--ease)}
-#intro.out{opacity:0;transform:scale(1.06);pointer-events:none}
-#intro .stk{position:absolute;left:-60%;height:14px;width:70%;border-radius:14px;transform:skewX(-28deg);opacity:0;animation:streak 1.1s var(--ease) forwards}
-#intro .s1{top:22%;background:linear-gradient(90deg,transparent,#e8308f);animation-delay:.05s}
-#intro .s2{top:27%;height:9px;background:linear-gradient(90deg,transparent,#f7b500);animation-delay:.18s}
-#intro .s3{top:31%;height:6px;background:linear-gradient(90deg,transparent,#e3241b);animation-delay:.3s}
-#intro .s4{bottom:24%;background:linear-gradient(90deg,transparent,#e3241b);animation-delay:.5s;height:8px}
-#intro .s5{bottom:20%;background:linear-gradient(90deg,transparent,#e8308f);animation-delay:.62s;height:5px}
+#intro.leave .stage{transform:translateY(calc(-50vh + 140px)) scale(.8);transition:transform .8s cubic-bezier(.65,0,.35,1)}
+#intro.leave .tours,#intro.leave .bar,#intro.leave .skip,#intro.leave .road,#intro.leave .bike{opacity:0;transition:opacity .4s}
+#intro.leave .skip{animation:none;opacity:0}
+#intro.out{opacity:0;pointer-events:none}
+#intro .stk{position:absolute;left:-60%;height:14px;width:70%;border-radius:14px;transform:skewX(-28deg);opacity:0;animation:streak 1.7s var(--ease) forwards}
+#intro .s1{top:22%;background:linear-gradient(90deg,transparent,#e8308f);animation-delay:.1s}
+#intro .s2{top:27%;height:9px;background:linear-gradient(90deg,transparent,#f7b500);animation-delay:.35s}
+#intro .s3{top:31%;height:6px;background:linear-gradient(90deg,transparent,#e3241b);animation-delay:.6s}
+#intro .s4{bottom:24%;background:linear-gradient(90deg,transparent,#e3241b);animation-delay:1s;height:8px}
+#intro .s5{bottom:20%;background:linear-gradient(90deg,transparent,#e8308f);animation-delay:1.25s;height:5px}
 @keyframes streak{0%{left:-70%;opacity:0}20%{opacity:.9}100%{left:120%;opacity:0}}
 #intro .stage{position:relative;z-index:2;margin-top:-10vh;width:min(86vw,440px);display:grid;justify-items:center;gap:18px}
-#intro .logo{width:100%;height:auto;opacity:0;filter:blur(14px);transform:scale(.82) translateY(14px);animation:logoIn 1.25s cubic-bezier(.16,1,.3,1) .9s forwards}
+#intro .logo{width:100%;height:auto;opacity:0;filter:blur(14px);transform:scale(.82) translateY(14px);animation:logoIn 1.8s cubic-bezier(.16,1,.3,1) 1.4s forwards}
 @keyframes logoIn{60%{filter:blur(0)}to{opacity:1;filter:blur(0);transform:none}}
 #intro .shine{position:absolute;inset:0 0 auto 0;aspect-ratio:900/565;pointer-events:none;
   -webkit-mask:url(assets/logo.png) center/contain no-repeat;mask:url(assets/logo.png) center/contain no-repeat;
-  background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%) -150% 0/250% 100% no-repeat;animation:shine 1.1s ease 2.1s forwards}
+  background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%) -150% 0/250% 100% no-repeat;animation:shine 1.4s ease 3.5s forwards}
 @keyframes shine{to{background-position:150% 0}}
 #intro .road{position:absolute;left:-10%;right:-10%;bottom:9%;height:120px;pointer-events:none}
-#intro .road path{fill:none;stroke-linecap:round;stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.2s var(--ease) forwards}
-#intro .road .r1{stroke:#e8308f;animation-delay:.2s}#intro .road .r2{stroke:#f7b500;animation-delay:.35s}#intro .road .r3{stroke:#e3241b;animation-delay:.5s}
+#intro .road path{fill:none;stroke-linecap:round;stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.9s var(--ease) forwards}
+#intro .road .r1{stroke:#e8308f;animation-delay:.3s}#intro .road .r2{stroke:#f7b500;animation-delay:.55s}#intro .road .r3{stroke:#e3241b;animation-delay:.8s}
 @keyframes draw{to{stroke-dashoffset:0}}
-#intro .bike{position:absolute;left:0;bottom:calc(9% + 52px);width:110px;transform:translateX(-140px);animation:ride 1.9s cubic-bezier(.45,.05,.3,1) .25s forwards}
+#intro .bike{position:absolute;left:0;bottom:calc(9% + 52px);width:110px;transform:translateX(-140px);animation:ride 3.2s cubic-bezier(.45,.05,.3,1) .4s forwards}
 @keyframes ride{0%{transform:translateX(-140px)}100%{transform:translateX(calc(100vw + 40px))}}
 #intro .tours{display:flex;gap:14px;font:900 italic clamp(22px,7vw,34px)/1 var(--display);letter-spacing:.5px;margin-top:6px}
 #intro .tours span{opacity:0;transform:translateY(12px);animation:pop .55s cubic-bezier(.34,1.56,.64,1) forwards}
-#intro .tours .g{color:#e8308f;animation-delay:1.75s}#intro .tours .t{color:#e0a800;animation-delay:1.95s}#intro .tours .v{color:#e3241b;animation-delay:2.15s}
+#intro .tours .g{color:#e8308f;animation-delay:2.7s}#intro .tours .t{color:#e0a800;animation-delay:3.05s}#intro .tours .v{color:#e3241b;animation-delay:3.4s}
 #intro .tours i{color:#9aa4b4;font-style:normal;opacity:0;animation:pop .4s ease forwards}
-#intro .tours i:nth-of-type(1){animation-delay:1.9s}#intro .tours i:nth-of-type(2){animation-delay:2.1s}
+#intro .tours i:nth-of-type(1){animation-delay:2.9s}#intro .tours i:nth-of-type(2){animation-delay:3.25s}
 @keyframes pop{to{opacity:1;transform:none}}
 #intro .bar{width:120px;height:4px;border-radius:4px;background:rgba(14,19,28,.08);overflow:hidden;margin-top:8px}
-#intro .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e8308f,#f7b500,#e3241b);transform:translateX(-100%);animation:load 2.9s var(--ease) forwards}
+#intro .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e8308f,#f7b500,#e3241b);transform:translateX(-100%);animation:load 4.8s var(--ease) forwards}
 @keyframes load{to{transform:none}}
 #intro .skip{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom,0px));font:600 12px/1 var(--body);letter-spacing:1px;text-transform:uppercase;color:#8a94a6;opacity:0;animation:pop .4s ease 1s forwards}
 /* login entrance after intro */
-body.out .hero svg.scene{animation:rise .7s var(--ease) both}
-.brandlogo{animation:logoPop .8s cubic-bezier(.34,1.56,.64,1) .15s both}
 @keyframes logoPop{from{opacity:0;transform:translateY(24px) scale(.9)}to{opacity:1;transform:none}}
-body.out .scr>.card{animation:rise .6s var(--ease) .3s both}
+/* login: same world as the intro, no picture-on-picture */
+body.out{background:radial-gradient(120% 80% at 50% 20%,#ffffff 0%,#f4f1ff 45%,#e9edf6 100%) fixed}
+body.out .appbar{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;position:absolute;left:0;right:0}
+body.out .appbar::after,body.out .racechip,body.out .abmark,body.out .abt{display:none}
+body.out .ab{grid-template-columns:1fr auto}
+body.out .abr{grid-column:2}
+body.out .ib{background:rgba(14,19,28,.06);color:#0e131c}
+body.out::before{background:transparent}
+.auth{--surface:#fff;--surface2:#eef0f5;--surface3:#e2e6ee;--ink:#0e131c;--ink2:#2a3240;--muted:#6b7383;--line:rgba(14,19,28,.09);color:var(--ink);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:calc(64px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));position:relative;overflow:hidden}
+.alogo{width:min(78vw,360px);height:auto;animation:logoPop .9s cubic-bezier(.34,1.56,.64,1) both;position:relative;z-index:1}
+.atag{margin:6px 0 18px;font:900 italic 20px/1 var(--display);letter-spacing:.5px;color:#9aa4b4;animation:rise .6s var(--ease) .15s both;position:relative;z-index:1}
+.acard{width:100%;max-width:420px;background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:24px;padding:18px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.55) inset,0 18px 40px -30px rgba(40,30,90,.25);animation:rise .7s var(--ease) .3s both;position:relative;z-index:1}
+.acard .af input{background:rgba(255,255,255,.55);border-color:rgba(14,19,28,.06)}.acard .af input:focus{background:rgba(255,255,255,.9);border-color:#0e131c}
+.acard .gbtn{background:rgba(255,255,255,.7);border-color:rgba(14,19,28,.1)}
+.acard .lang{background:rgba(14,19,28,.06)}.acard .lang button[aria-pressed="true"]{background:rgba(255,255,255,.9)}
+.acard .orl::before,.acard .orl::after{background:rgba(14,19,28,.1)}
+.aroad{position:absolute;left:-10%;right:-10%;bottom:-10px;height:140px;opacity:.9;pointer-events:none}
+.aroad svg{width:100%;height:100%}.aroad path{fill:none;stroke-linecap:round;stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.6s var(--ease) .2s forwards}
 .gbtn,.cta{position:relative;overflow:hidden}
 .cta::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%) -150% 0/250% 100% no-repeat;transition:background-position .7s}
 .cta:hover::after{background-position:150% 0}
@@ -1143,8 +1163,10 @@ function vAuth(){
     <div class="lang" role="tablist" style="margin-bottom:14px"><button type="button" data-am="login" aria-pressed="${m==="login"}">${t("login")}</button><button type="button" data-am="signup" aria-pressed="${m==="signup"}">${t("signup")}</button></div>
     <form id="af" data-m="${m}" class="authf">${m==="signup"?field("nm","text",t("name"),"name",'maxlength="40"'):""}${field("em","email",t("email"),"email")}${field("pw","password",t("password"),m==="signup"?"new-password":"current-password",'minlength="6"')}
     <button class="cta press" ${AUTHBUSY?"disabled":""}>${m==="signup"?t("signup"):t("login")}</button>${m==="login"?`<button type="button" class="lnk" data-am="reset">${t("forgot")}</button>`:""}</form>`;
-  return `<section class="hero">${scene(s0,{riders:[jkind("gen"),"verde","pois"]})}<div class="ov"><div class="brandlogo"><img src="assets/logo.png" alt="TriCrown · The Grand Tour Game" width="900" height="565"></div><p style="margin:4px 0 0;opacity:.8">${t("welcome")} · ${esc(R.name)}</p></div></section>
-  <div class="scr"><section class="card" style="padding:16px">${msg?`<div class="msg ${msg[0]}" style="margin-bottom:12px">${msg[1]}</div>`:""}${form}</section></div>`;
+  return `<section class="auth"><div class="aroad" aria-hidden="true"><svg viewBox="0 0 1000 120" preserveAspectRatio="none"><path d="M0 70 C250 40 400 100 620 60 S900 40 1000 55" stroke="#e8308f" stroke-width="7"/><path d="M0 84 C260 54 420 112 640 74 S900 56 1000 70" stroke="#f7b500" stroke-width="5"/><path d="M0 96 C270 68 440 122 660 88 S910 70 1000 84" stroke="#e3241b" stroke-width="3.5"/></svg></div>
+   <img class="alogo" src="assets/logo.png" alt="TriCrown · The Grand Tour Game" width="900" height="565">
+   <p class="atag"><span style="color:#e8308f">GIRO</span> · <span style="color:#e0a800">TOUR</span> · <span style="color:#e3241b">VUELTA</span></p>
+   <div class="acard">${msg?`<div class="msg ${msg[0]}" style="margin-bottom:12px">${msg[1]}</div>`:""}${form}</div></section>`;
 }
 async function submitAuth(f){
   const m=f.dataset.m,em=f.em?f.em.value.trim():"",pw=f.pw?f.pw.value:"",nm=f.nm?f.nm.value.trim():"";
@@ -1478,8 +1500,8 @@ window.addEventListener("hashchange",()=>{fromHash();render()});
    <span class="skip">${L==="it"?"Tocca per entrare":"Toca para entrar"}</span>`;
   document.body.appendChild(el);document.body.style.overflow="hidden";
   const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;let done=false;
-  const end=()=>{if(done)return;done=true;el.classList.add("out");document.body.style.overflow="";LASTTAB=null;render();setTimeout(()=>el.remove(),650)};
-  el.addEventListener("click",end);setTimeout(end,rm?900:3300);
+  const end=()=>{if(done)return;done=true;el.classList.add("leave");setTimeout(()=>{el.classList.add("out");document.body.style.overflow="";LASTTAB=null;render();setTimeout(()=>el.remove(),650)},rm?0:750)};
+  el.addEventListener("click",end);setTimeout(end,rm?900:5200);
 })();
 fromHash();render();
 
