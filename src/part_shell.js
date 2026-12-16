@@ -69,4 +69,19 @@ function onScroll(){$("#ab").classList.toggle("scrolled",window.scrollY>(TAB==="
 window.addEventListener("scroll",onScroll,{passive:true});
 function fromHash(){const h=location.hash.slice(1);if(TABS.includes(h))TAB=h}
 window.addEventListener("hashchange",()=>{fromHash();render()});
+/* ---------- intro presentation ---------- */
+(function intro(){
+  const today=new Date().toLocaleDateString("en-CA");if(ls.get("fb-intro")===today)return;ls.set("fb-intro",today);
+  const el=document.createElement("div");el.id="intro";el.setAttribute("role","img");el.setAttribute("aria-label","TriCrown · The Grand Tour Game");
+  el.innerHTML=`<i class="stk s1"></i><i class="stk s2"></i><i class="stk s3"></i><i class="stk s4"></i><i class="stk s5"></i>
+   <svg class="road" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path class="r1" d="M0 70 C250 40 400 100 620 60 S900 40 1000 55" stroke-width="7"/><path class="r2" d="M0 84 C260 54 420 112 640 74 S900 56 1000 70" stroke-width="5"/><path class="r3" d="M0 96 C270 68 440 122 660 88 S910 70 1000 84" stroke-width="3.5"/></svg>
+   <svg class="bike" viewBox="-50 -62 100 82" aria-hidden="true">${rider(RACES.tour.lead,0)}</svg>
+   <div class="stage"><img class="logo" src="assets/logo.png" alt="" width="900" height="565"><div class="shine"></div>
+    <div class="tours"><span class="g">GIRO</span><i>·</i><span class="t">TOUR</span><i>·</i><span class="v">VUELTA</span></div><div class="bar"><i></i></div></div>
+   <span class="skip">${L==="it"?"Tocca per entrare":"Toca para entrar"}</span>`;
+  document.body.appendChild(el);document.body.style.overflow="hidden";
+  const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;let done=false;
+  const end=()=>{if(done)return;done=true;el.classList.add("out");document.body.style.overflow="";LASTTAB=null;render();setTimeout(()=>el.remove(),650)};
+  el.addEventListener("click",end);setTimeout(end,rm?900:3300);
+})();
 fromHash();render();
