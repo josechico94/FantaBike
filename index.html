@@ -3,11 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TriCrown">
+<meta name="mobile-web-app-capable" content="yes">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 </head>
 <body>
-<title>FantaBike</title>
+<title>TriCrown</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#0e131c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,7 +65,7 @@ svg{display:block}
   -webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);
   padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
 .appbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--lead) 0 33%,var(--green) 33% 66%,var(--kom) 66%);opacity:.95}
-.ab{max-width:600px;margin:0 auto;height:54px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
+.ab{max-width:600px;margin:0 auto;height:54px;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:8px}
 .racechip{display:flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;border-radius:999px;background:rgba(255,255,255,.1)}
 .racechip svg.j{width:26px;height:26px}
 .racechip b{font:800 italic 17px/1 var(--display);letter-spacing:.2px}
@@ -359,6 +365,10 @@ body.out .tb,body.out #qb,body.out .acct{display:none}
 .rrow.on{outline:2px solid var(--lead);outline-offset:-2px}
 .rrow.free{background:var(--lead-soft)}
 .rrow .ck{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--lead);color:var(--lead-ink);font:900 13px/1 var(--body)}
+/* brand */
+.abmark{width:38px;height:38px;object-fit:contain;background:#fff;border-radius:50%;padding:4px 3px}
+.brandlogo{background:#fff;border-radius:18px;padding:12px 16px;display:flex;justify-content:center;margin:-46px auto 0;max-width:340px;box-shadow:0 10px 24px -12px rgba(0,0,0,.5);position:relative}
+.brandlogo img{width:100%;height:auto;max-width:300px}
 /* google */
 .gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;border-radius:14px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font:600 15.5px/1 var(--body)}
 .gbtn svg{width:20px;height:20px}
@@ -426,7 +436,7 @@ body.out .racechip{pointer-events:none}
 
 <header class="appbar" id="ab">
   <div class="ab">
-    <button class="racechip press" id="rc" data-sheet="race" aria-label="Corsa"></button>
+    <img class="abmark" src="assets/mark.png" alt="TriCrown" width="300" height="173"><button class="racechip press" id="rc" data-sheet="race" aria-label="Corsa"></button>
     <div class="abt" id="abt"></div>
     <div class="abr"><button class="ib press" id="lb" data-sheet="lang" aria-label="Lingua"></button><button class="ib press acct" data-acct="1" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button><button class="ib press" id="qb" data-tab="rules" aria-label="Regole"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6M12 17h.01"/></svg></button></div>
   </div>
@@ -1088,7 +1098,7 @@ function vAuth(){
     <div class="lang" role="tablist" style="margin-bottom:14px"><button type="button" data-am="login" aria-pressed="${m==="login"}">${t("login")}</button><button type="button" data-am="signup" aria-pressed="${m==="signup"}">${t("signup")}</button></div>
     <form id="af" data-m="${m}" class="authf">${m==="signup"?field("nm","text",t("name"),"name",'maxlength="40"'):""}${field("em","email",t("email"),"email")}${field("pw","password",t("password"),m==="signup"?"new-password":"current-password",'minlength="6"')}
     <button class="cta press" ${AUTHBUSY?"disabled":""}>${m==="signup"?t("signup"):t("login")}</button>${m==="login"?`<button type="button" class="lnk" data-am="reset">${t("forgot")}</button>`:""}</form>`;
-  return `<section class="hero">${scene(s0,{riders:[jkind("gen"),"verde","pois"]})}<div class="ov"><div class="brand">Fanta<i>Bike</i></div><p style="margin:4px 0 0;opacity:.8">${t("welcome")} · ${esc(R.name)}</p></div></section>
+  return `<section class="hero">${scene(s0,{riders:[jkind("gen"),"verde","pois"]})}<div class="ov"><div class="brandlogo"><img src="assets/logo.png" alt="TriCrown · The Grand Tour Game" width="900" height="565"></div><p style="margin:4px 0 0;opacity:.8">${t("welcome")} · ${esc(R.name)}</p></div></section>
   <div class="scr"><section class="card" style="padding:16px">${msg?`<div class="msg ${msg[0]}" style="margin-bottom:12px">${msg[1]}</div>`:""}${form}</section></div>`;
 }
 async function submitAuth(f){
@@ -1150,7 +1160,7 @@ Object.assign(T.it,{leagues:"Le mie leghe",histLeague:"Lega storica · Vuelta 20
   codePh:"Es. BC7A047D",badCode:"Codice non valido: controlla il link o il codice.",teamTaken:"Questo nome squadra è già usato in questa lega.",
   raceLocked:"Non puoi cambiare corsa: qualcuno ha già fatto delle scelte.",noLeagues:"Gioca con i tuoi amici",noLeaguesTxt:"Crea una lega e manda il link, oppure entra in quella di un amico.",
   teams_n:"{n} squadre",saveTeam:"Salva squadra",saveL:"Salva",joinT:"Ti hanno invitato",joinBy:"creata da {o}",already:"Sei già in questa lega.",
-  sub_teams:"{n} squadre in gara",inviteMsg:"Entra nella mia lega di FantaBike: {l}",full:"La lega è piena."});
+  sub_teams:"{n} squadre in gara",inviteMsg:"Entra nella mia lega di TriCrown: {l}",full:"La lega è piena."});
 Object.assign(T.es,{leagues:"Mis ligas",histLeague:"Liga histórica · Vuelta 2026",histNote:"Esta es la liga histórica del Excel: solo se puede consultar. Crea o únete a una liga para elegir corredores.",
   newLeague:"Crear una liga",joinLeague:"Unirme con un código",leagueName:"Nombre de la liga",raceL:"Carrera",yourTeam:"Tu equipo",teamName:"Nombre del equipo",
   kitT:"Camiseta",base:"Color principal",accent:"Segundo color",pattern:"Diseño",create:"Crear liga",join:"Unirme a la liga",invite:"Invitar amigos",
@@ -1161,7 +1171,7 @@ Object.assign(T.es,{leagues:"Mis ligas",histLeague:"Liga histórica · Vuelta 20
   codePh:"Ej. BC7A047D",badCode:"Código no válido: revisa el link o el código.",teamTaken:"Ese nombre de equipo ya está en uso en esta liga.",
   raceLocked:"No puedes cambiar la carrera: alguien ya hizo elecciones.",noLeagues:"Juega con tus amigos",noLeaguesTxt:"Crea una liga y manda el link, o únete a la de un amigo.",
   teams_n:"{n} equipos",saveTeam:"Guardar equipo",saveL:"Guardar",joinT:"Te invitaron",joinBy:"creada por {o}",already:"Ya estás en esta liga.",
-  sub_teams:"{n} equipos en carrera",inviteMsg:"Únete a mi liga de FantaBike: {l}",full:"La liga está llena."});
+  sub_teams:"{n} equipos en carrera",inviteMsg:"Únete a mi liga de TriCrown: {l}",full:"La liga está llena."});
 
 const HISTDTS=DTS.slice(),HISTKIT=JSON.parse(JSON.stringify(KIT));
 let LEAGUES=[],LID=ls.get("fb-lg")||"hist",MEMBERS=[],UIDN={},KITD=null,JOIN=null,JOINP=null,CONFIRM=null,ADMINR={},MYPROFILE=null;
@@ -1235,7 +1245,7 @@ function inviteSheet(){const lg=curLeague();if(!lg)return;const link=SITE()+"?jo
   <input id="ilink" class="mono" readonly value="${esc(link)}" style="width:100%;font-size:13px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink)">
   <div class="lgb"><button class="cta press" id="icopy">${t("copy")}</button>${navigator.share?`<button class="cta sec press" id="ishare">${t("share")}</button>`:""}</div></div></div>`);
   $("#icopy").onclick=async()=>{const i=$("#ilink");try{await navigator.clipboard.writeText(link);toast("✓ "+t("copied"))}catch(e){i.focus();i.select()}};
-  const sh=$("#ishare");if(sh)sh.onclick=()=>navigator.share({title:"FantaBike",text:t("inviteMsg").replace("{l}",lg.name),url:link}).catch(()=>{});
+  const sh=$("#ishare");if(sh)sh.onclick=()=>navigator.share({title:"TriCrown",text:t("inviteMsg").replace("{l}",lg.name),url:link}).catch(()=>{});
 }
 function settingsSheet(){
   const lg=curLeague();if(!lg)return;const own=lg.owner===ME;const me=MEMBERS.find(m=>m.user_id===ME)||{};
@@ -1347,13 +1357,13 @@ let LASTTAB=null;
 function render(){
   document.documentElement.dataset.race=RID;document.documentElement.lang=L;
   const R=RACES[RID];
-  if(AUTH.state!=="in"){document.body.classList.add("out");$("#rc").innerHTML=`${jersey(R.lead,{noshadow:1})}<b>${esc(R.short)}</b><i>▼</i>`;$("#lb").textContent=L.toUpperCase();$("#tb").innerHTML="";$("#abt").textContent="FantaBike";
+  if(AUTH.state!=="in"){document.body.classList.add("out");$("#rc").innerHTML=`${jersey(R.lead,{noshadow:1})}<b>${esc(R.short)}</b><i>▼</i>`;$("#lb").textContent=L.toUpperCase();$("#tb").innerHTML="";$("#abt").textContent="TriCrown";
     const f=document.getElementById("af"),keep=f?[...f.querySelectorAll("input")].map(x=>[x.id,x.value]):[];$("#m").innerHTML=vAuth();keep.forEach(([id,v])=>{const x=document.getElementById(id);if(x)x.value=v});return}
   document.body.classList.remove("out");const C=compute(R);
   const lg=curLeague();$("#rc").innerHTML=`${jersey(R.lead,{noshadow:1})}<b>${esc(isHist()?R.short:(lg?lg.name:"…"))}</b><i>▼</i>`;
   $("#lb").textContent=L.toUpperCase();
   $("#qb").setAttribute("aria-pressed",TAB==="rules");
-  $("#abt").textContent=TITLES[TAB]?t(TITLES[TAB]):"FantaBike";
+  $("#abt").textContent=TITLES[TAB]?t(TITLES[TAB]):"TriCrown";
   $("#riders").innerHTML=riderNames().map(n=>`<option value="${esc(n)}">`).join("");
   const inp=document.getElementById("rin"),keep=inp?{v:inp.value,f:document.activeElement===inp,st:PSEL,r:RID}:null;
   const open=R.stages.some((s,i)=>isOpen(R,i)&&myDt()&&!dbPick(R,myDt(),i));

@@ -1,4 +1,4 @@
-# FantaBike
+# TriCrown · The Grand Tour Game
 
 Fanta-ciclismo para la liga: cada director deportivo elige un corredor por etapa (nunca el mismo dos veces) y la app calcula la general (tiempo − bonificaciones + penalizaciones), el maillot verde y el de lunares.
 

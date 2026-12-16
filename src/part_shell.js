@@ -5,13 +5,13 @@ let LASTTAB=null;
 function render(){
   document.documentElement.dataset.race=RID;document.documentElement.lang=L;
   const R=RACES[RID];
-  if(AUTH.state!=="in"){document.body.classList.add("out");$("#rc").innerHTML=`${jersey(R.lead,{noshadow:1})}<b>${esc(R.short)}</b><i>▼</i>`;$("#lb").textContent=L.toUpperCase();$("#tb").innerHTML="";$("#abt").textContent="FantaBike";
+  if(AUTH.state!=="in"){document.body.classList.add("out");$("#rc").innerHTML=`${jersey(R.lead,{noshadow:1})}<b>${esc(R.short)}</b><i>▼</i>`;$("#lb").textContent=L.toUpperCase();$("#tb").innerHTML="";$("#abt").textContent="TriCrown";
     const f=document.getElementById("af"),keep=f?[...f.querySelectorAll("input")].map(x=>[x.id,x.value]):[];$("#m").innerHTML=vAuth();keep.forEach(([id,v])=>{const x=document.getElementById(id);if(x)x.value=v});return}
   document.body.classList.remove("out");const C=compute(R);
   const lg=curLeague();$("#rc").innerHTML=`${jersey(R.lead,{noshadow:1})}<b>${esc(isHist()?R.short:(lg?lg.name:"…"))}</b><i>▼</i>`;
   $("#lb").textContent=L.toUpperCase();
   $("#qb").setAttribute("aria-pressed",TAB==="rules");
-  $("#abt").textContent=TITLES[TAB]?t(TITLES[TAB]):"FantaBike";
+  $("#abt").textContent=TITLES[TAB]?t(TITLES[TAB]):"TriCrown";
   $("#riders").innerHTML=riderNames().map(n=>`<option value="${esc(n)}">`).join("");
   const inp=document.getElementById("rin"),keep=inp?{v:inp.value,f:document.activeElement===inp,st:PSEL,r:RID}:null;
   const open=R.stages.some((s,i)=>isOpen(R,i)&&myDt()&&!dbPick(R,myDt(),i));

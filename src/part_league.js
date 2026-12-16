@@ -9,7 +9,7 @@ Object.assign(T.it,{leagues:"Le mie leghe",histLeague:"Lega storica · Vuelta 20
   codePh:"Es. BC7A047D",badCode:"Codice non valido: controlla il link o il codice.",teamTaken:"Questo nome squadra è già usato in questa lega.",
   raceLocked:"Non puoi cambiare corsa: qualcuno ha già fatto delle scelte.",noLeagues:"Gioca con i tuoi amici",noLeaguesTxt:"Crea una lega e manda il link, oppure entra in quella di un amico.",
   teams_n:"{n} squadre",saveTeam:"Salva squadra",saveL:"Salva",joinT:"Ti hanno invitato",joinBy:"creata da {o}",already:"Sei già in questa lega.",
-  sub_teams:"{n} squadre in gara",inviteMsg:"Entra nella mia lega di FantaBike: {l}",full:"La lega è piena."});
+  sub_teams:"{n} squadre in gara",inviteMsg:"Entra nella mia lega di TriCrown: {l}",full:"La lega è piena."});
 Object.assign(T.es,{leagues:"Mis ligas",histLeague:"Liga histórica · Vuelta 2026",histNote:"Esta es la liga histórica del Excel: solo se puede consultar. Crea o únete a una liga para elegir corredores.",
   newLeague:"Crear una liga",joinLeague:"Unirme con un código",leagueName:"Nombre de la liga",raceL:"Carrera",yourTeam:"Tu equipo",teamName:"Nombre del equipo",
   kitT:"Camiseta",base:"Color principal",accent:"Segundo color",pattern:"Diseño",create:"Crear liga",join:"Unirme a la liga",invite:"Invitar amigos",
@@ -20,7 +20,7 @@ Object.assign(T.es,{leagues:"Mis ligas",histLeague:"Liga histórica · Vuelta 20
   codePh:"Ej. BC7A047D",badCode:"Código no válido: revisa el link o el código.",teamTaken:"Ese nombre de equipo ya está en uso en esta liga.",
   raceLocked:"No puedes cambiar la carrera: alguien ya hizo elecciones.",noLeagues:"Juega con tus amigos",noLeaguesTxt:"Crea una liga y manda el link, o únete a la de un amigo.",
   teams_n:"{n} equipos",saveTeam:"Guardar equipo",saveL:"Guardar",joinT:"Te invitaron",joinBy:"creada por {o}",already:"Ya estás en esta liga.",
-  sub_teams:"{n} equipos en carrera",inviteMsg:"Únete a mi liga de FantaBike: {l}",full:"La liga está llena."});
+  sub_teams:"{n} equipos en carrera",inviteMsg:"Únete a mi liga de TriCrown: {l}",full:"La liga está llena."});
 
 const HISTDTS=DTS.slice(),HISTKIT=JSON.parse(JSON.stringify(KIT));
 let LEAGUES=[],LID=ls.get("fb-lg")||"hist",MEMBERS=[],UIDN={},KITD=null,JOIN=null,JOINP=null,CONFIRM=null,ADMINR={},MYPROFILE=null;
@@ -94,7 +94,7 @@ function inviteSheet(){const lg=curLeague();if(!lg)return;const link=SITE()+"?jo
   <input id="ilink" class="mono" readonly value="${esc(link)}" style="width:100%;font-size:13px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink)">
   <div class="lgb"><button class="cta press" id="icopy">${t("copy")}</button>${navigator.share?`<button class="cta sec press" id="ishare">${t("share")}</button>`:""}</div></div></div>`);
   $("#icopy").onclick=async()=>{const i=$("#ilink");try{await navigator.clipboard.writeText(link);toast("✓ "+t("copied"))}catch(e){i.focus();i.select()}};
-  const sh=$("#ishare");if(sh)sh.onclick=()=>navigator.share({title:"FantaBike",text:t("inviteMsg").replace("{l}",lg.name),url:link}).catch(()=>{});
+  const sh=$("#ishare");if(sh)sh.onclick=()=>navigator.share({title:"TriCrown",text:t("inviteMsg").replace("{l}",lg.name),url:link}).catch(()=>{});
 }
 function settingsSheet(){
   const lg=curLeague();if(!lg)return;const own=lg.owner===ME;const me=MEMBERS.find(m=>m.user_id===ME)||{};
