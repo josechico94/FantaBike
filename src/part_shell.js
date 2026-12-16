@@ -25,8 +25,11 @@ function render(){
 }
 function go(tab){TAB=tab;if(location.hash!=="#"+tab)history.replaceState(null,"","#"+tab);window.scrollTo(0,0)}
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-google],[data-am],[data-acct],[data-l],[data-race],[data-tab],[data-j],[data-s],[data-dt],[data-hl],[data-go],[data-claim],[data-unclaim],[data-ps],[data-clear],[data-gopick],[data-sheet],[data-lg],[data-invite],[data-lset],[data-kb],[data-ka],[data-kp],[data-cf],[data-do],[data-jreset]");
+  const b=e.target.closest("[data-picker],[data-rpick],[data-rsheet],[data-google],[data-am],[data-acct],[data-l],[data-race],[data-tab],[data-j],[data-s],[data-dt],[data-hl],[data-go],[data-claim],[data-unclaim],[data-ps],[data-clear],[data-gopick],[data-sheet],[data-lg],[data-invite],[data-lset],[data-kb],[data-ka],[data-kp],[data-cf],[data-do],[data-jreset]");
   if(!b||b===document.documentElement)return;vib();
+  if(b.dataset.picker){openPicker();return}
+  if(b.dataset.rpick){if(!b.disabled)pickRider(b.dataset.rpick);return}
+  if(b.dataset.rsheet){ridersSheet();return}
   if(b.dataset.google){googleLogin();return}
   if(b.dataset.am){AUTH.mode=b.dataset.am;AUTH.msg=null;render();return}
   if(b.dataset.acct){accountSheet();return}
@@ -57,6 +60,7 @@ document.addEventListener("click",e=>{
   render();
 });
 document.addEventListener("submit",e=>{const id=e.target.id;
+  if(id==="rlf"){e.preventDefault();saveRiders(e.target);return}
   if(["lf","jf","cf","sf","tf"].includes(id)){e.preventDefault();const f=e.target;
     if(id==="lf")createLeague(f);else if(id==="jf")joinLeague(f);else if(id==="sf")saveLeague(f);else if(id==="tf")saveTeam(f);
     else{JOIN=f.jcode.value.trim().toUpperCase();loadPreview()}return}if(e.target.id==="pf"){e.preventDefault();savePick(e.target.rin.value)}else if(e.target.id==="rf"){e.preventDefault();saveRes(e.target)}else if(e.target.id==="af"){e.preventDefault();submitAuth(e.target)}});

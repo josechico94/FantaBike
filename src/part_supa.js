@@ -35,7 +35,7 @@ async function loadAll(){
         SB.from("results").select("race,stage,riders").eq("race",lg.race),
         SB.rpc("pick_counts",{p_league:LID})]);
       if(mm.error||pk.error||rs.error)throw mm.error||pk.error||rs.error;
-      MEMBERS=mm.data;applyLeague();
+      MEMBERS=mm.data;await loadRiders(lg.race);applyLeague();
       const o={};MEMBERS.forEach(m=>o[m.user_id]={dt:UIDN[m.user_id],since:Date.parse(m.joined_at)||0,vuelta:{},tour:{}});
       pk.data.forEach(r=>{if(o[r.user_id])o[r.user_id][lg.race][String(r.stage)]=r.rider});PK=o;
       const rr={};rs.data.forEach(r=>rr[r.race+"_"+r.stage]={riders:r.riders});RESDB=rr;
@@ -58,7 +58,7 @@ async function savePick(val){
   BUSY=true;render();
   const {error}=await SB.from("picks").upsert({league_id:LID,user_id:ME,stage:s.n,rider:val,updated_at:new Date().toISOString()},{onConflict:"league_id,user_id,stage"});
   BUSY=false;
-  if(error){MSG=["err",error.code==="23505"?t("usedErr").replace("{r}",esc(val)).replace(" {n}","").replace("{n}",""):error.code==="42501"?t("closedErr"):t("saveErr")];render();return}
+  if(error){MSG=["err",/rider_not_in_list/.test(error.message||"")?t("notInList"):error.code==="23505"?t("usedErr").replace("{r}",esc(val)).replace(" {n}","").replace("{n}",""):error.code==="42501"?t("closedErr"):t("saveErr")];render();return}
   MSG=null;await loadAll();toast("✓ "+t("saved")+" · "+esc(val));
 }
 async function clearPick(){const R=RACES[RID];if(isHist()||!isOpen(R,PSEL))return;
@@ -114,7 +114,7 @@ async function submitAuth(f){
 function accountSheet(){
   const me=MYPROFILE||{};const ds=isHist()?null:myDt();
   openSheet(`<div style="padding:4px 16px 0"><div class="card me" style="margin-top:6px">${ds?jersey(ds):jersey("neutral")}<div class="t"><div class="eb">${t("account")}${ADMIN?" · "+t("admin"):""}</div><b>${esc(me.display_name||"")}</b><small class="muted">${esc((SESSION&&SESSION.user.email)||"")}</small>${ds?`<small class="muted" style="display:block">${t("ds")}: ${esc(ds)}</small>`:""}</div></div>
-  <div style="display:grid;gap:10px;margin-top:14px"><button class="cta sec press" data-tab="rules" data-close="1">${t("rulesT")}</button><button class="cta press" id="lo" style="background:var(--kom);color:#fff">${t("logout")}</button></div></div>`);
+  <div style="display:grid;gap:10px;margin-top:14px">${ADMIN&&!isHist()?`<button class="cta sec press" data-rsheet="1">${t("ridersT")} · ${esc(RACES[RID].name)}</button>`:""}<button class="cta sec press" data-tab="rules" data-close="1">${t("rulesT")}</button><button class="cta press" id="lo" style="background:var(--kom);color:#fff">${t("logout")}</button></div></div>`);
   $("#lo").onclick=async()=>{closeSheet();await SB.auth.signOut()}}
 
 /* ---------- boot ---------- */
@@ -137,7 +137,8 @@ function accountSheet(){
   SB.channel("fb").on("postgres_changes",{event:"*",schema:"public",table:"picks"},reload)
     .on("postgres_changes",{event:"*",schema:"public",table:"results"},reload)
     .on("postgres_changes",{event:"*",schema:"public",table:"members"},reload)
-    .on("postgres_changes",{event:"*",schema:"public",table:"leagues"},reload).subscribe();
+    .on("postgres_changes",{event:"*",schema:"public",table:"leagues"},reload)
+    .on("postgres_changes",{event:"*",schema:"public",table:"riders"},reload).subscribe();
   setInterval(()=>{if(AUTH.state==="in"&&!document.hidden)loadAll()},60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&AUTH.state==="in")loadAll()});
 })();

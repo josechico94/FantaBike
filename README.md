@@ -11,7 +11,7 @@ Fanta-ciclismo para la liga: cada director deportivo elige un corredor por etapa
 ### 1. Supabase
 1. Crea una cuenta en [supabase.com](https://supabase.com) y un proyecto nuevo (plan gratis).
 2. Abre **SQL Editor → New query**, pega el contenido de [`supabase/schema.sql`](supabase/schema.sql) y toca **Run**.
-3. Abre otra **New query**, pega [`supabase/02_leagues.sql`](supabase/02_leagues.sql) (ligas privadas) y toca **Run**.
+3. Abre otra **New query**, pega [`supabase/02_leagues.sql`](supabase/02_leagues.sql) (ligas privadas) y toca **Run**. Después haz lo mismo con [`supabase/03_riders.sql`](supabase/03_riders.sql) (lista de corredores).
 4. En **Project Settings → API** copia la **Project URL** y la **anon public key** y pégalas en [`config.js`](config.js).
 5. En **Authentication → URL Configuration** pon como **Site URL** `https://josechico94.github.io/FantaBike/` y agrégala también en **Redirect URLs**.
 
@@ -35,6 +35,12 @@ update public.profiles set is_admin = true
 ```
 
 Como organizador ves todas las elecciones y cargas los resultados de cada etapa desde la pestaña **Etapas**.
+
+## Lista de corredores
+
+- Al elegir, se abre un panel con buscador y los corredores agrupados por equipo; los que ya usaste aparecen tachados.
+- El organizador carga la lista de inscritos desde **Cuenta → Lista de corredores** (una línea por corredor: `Nombre; Equipo; Dorsal`). Cuando la lista existe, solo se pueden elegir corredores de esa lista (lo controla la base de datos).
+- Sin lista oficial, el panel muestra los corredores conocidos y permite escribir un nombre.
 
 ## Ligas
 

@@ -136,10 +136,8 @@ function vPick(R,C){
   <section class="card"><div class="hero" style="margin:0">${scene(s,{h:180,riders:[me]})}<div class="ov"><span class="tag">${t("stage")} ${s.n}</span> <span class="chip" style="margin-left:4px">${t("closesIn")} · ${countdown(lockAt(s))}</span><h1 style="font-size:28px">${stageTitle(s)}</h1></div></div>
    <form class="pf" id="pf" autocomplete="off">
     ${cur?`<div class="cur">${jersey(me,{noshadow:1})}<div><div class="eb">${t("nowPick")}</div><b>${esc(cur)}</b></div></div>`:""}
-    <label for="rin">${t("yourPick")}</label>
-    <div class="fld"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="rin" name="rin" list="riders" placeholder="${t("ph")}" value="${cur?esc(cur):""}" enterkeyhint="done"></div>
     ${MSG&&MSG[2]!=="res"?`<div class="msg ${MSG[0]}">${MSG[1]}</div>`:""}
-    <button class="cta press" type="submit" ${BUSY?"disabled":""}>${t("save")}</button>
+    <button class="cta press pickbtn" type="button" data-picker="1" ${BUSY?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>${cur?t("changeRider"):t("chooseRider")}</button>
     ${cur?`<button type="button" class="lnk" style="justify-self:center" data-clear="1">${t("clear")}</button>`:""}
    </form></section>
   ${dd.map(x=>`<div class="msg err">${t("dupT")}: ${esc(x.rd)} (${x.st.map(k=>"T"+k).join(", ")})</div>`).join("")}

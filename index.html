@@ -342,6 +342,23 @@ body.out .tb,body.out #qb,body.out .acct{display:none}
 .af input{font:600 16px/1.2 var(--body);padding:13px 14px;border-radius:14px;border:1.5px solid transparent;background:var(--surface2);color:var(--ink);outline:none;width:100%}
 .af input:focus{border-color:var(--ink);background:var(--surface)}
 .authf .lnk{justify-self:center}
+/* rider picker */
+.pickbtn{display:flex;align-items:center;justify-content:center;gap:10px}
+.pickbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.pk-hd{position:sticky;top:22px;z-index:2;background:var(--bg);padding:2px 16px 10px}
+.pk-hd h2{font-size:28px;margin:4px 0 10px}
+.rlist{padding:0 16px 10px;display:grid}
+.tmh{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:12px 2px 6px;font:800 12px/1 var(--body);letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.tmh i{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:#fff;font:800 9.5px/1 var(--body);font-style:normal;letter-spacing:0}
+.rrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:var(--surface);margin-bottom:6px;text-align:left;box-shadow:0 1px 0 var(--line)}
+.rrow .bib{font:700 13px/1 var(--mono);color:var(--muted);text-align:center}
+.rrow b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow small{display:block;color:var(--muted);font-size:12px}
+.rrow:disabled{opacity:.45;cursor:not-allowed}
+.rrow:disabled b{text-decoration:line-through}
+.rrow.on{outline:2px solid var(--lead);outline-offset:-2px}
+.rrow.free{background:var(--lead-soft)}
+.rrow .ck{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--lead);color:var(--lead-ink);font:900 13px/1 var(--body)}
 /* google */
 .gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;border-radius:14px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font:600 15.5px/1 var(--body)}
 .gbtn svg{width:20px;height:20px}
@@ -917,10 +934,8 @@ function vPick(R,C){
   <section class="card"><div class="hero" style="margin:0">${scene(s,{h:180,riders:[me]})}<div class="ov"><span class="tag">${t("stage")} ${s.n}</span> <span class="chip" style="margin-left:4px">${t("closesIn")} · ${countdown(lockAt(s))}</span><h1 style="font-size:28px">${stageTitle(s)}</h1></div></div>
    <form class="pf" id="pf" autocomplete="off">
     ${cur?`<div class="cur">${jersey(me,{noshadow:1})}<div><div class="eb">${t("nowPick")}</div><b>${esc(cur)}</b></div></div>`:""}
-    <label for="rin">${t("yourPick")}</label>
-    <div class="fld"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="rin" name="rin" list="riders" placeholder="${t("ph")}" value="${cur?esc(cur):""}" enterkeyhint="done"></div>
     ${MSG&&MSG[2]!=="res"?`<div class="msg ${MSG[0]}">${MSG[1]}</div>`:""}
-    <button class="cta press" type="submit" ${BUSY?"disabled":""}>${t("save")}</button>
+    <button class="cta press pickbtn" type="button" data-picker="1" ${BUSY?"disabled":""}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>${cur?t("changeRider"):t("chooseRider")}</button>
     ${cur?`<button type="button" class="lnk" style="justify-self:center" data-clear="1">${t("clear")}</button>`:""}
    </form></section>
   ${dd.map(x=>`<div class="msg err">${t("dupT")}: ${esc(x.rd)} (${x.st.map(k=>"T"+k).join(", ")})</div>`).join("")}
@@ -1016,7 +1031,7 @@ async function loadAll(){
         SB.from("results").select("race,stage,riders").eq("race",lg.race),
         SB.rpc("pick_counts",{p_league:LID})]);
       if(mm.error||pk.error||rs.error)throw mm.error||pk.error||rs.error;
-      MEMBERS=mm.data;applyLeague();
+      MEMBERS=mm.data;await loadRiders(lg.race);applyLeague();
       const o={};MEMBERS.forEach(m=>o[m.user_id]={dt:UIDN[m.user_id],since:Date.parse(m.joined_at)||0,vuelta:{},tour:{}});
       pk.data.forEach(r=>{if(o[r.user_id])o[r.user_id][lg.race][String(r.stage)]=r.rider});PK=o;
       const rr={};rs.data.forEach(r=>rr[r.race+"_"+r.stage]={riders:r.riders});RESDB=rr;
@@ -1039,7 +1054,7 @@ async function savePick(val){
   BUSY=true;render();
   const {error}=await SB.from("picks").upsert({league_id:LID,user_id:ME,stage:s.n,rider:val,updated_at:new Date().toISOString()},{onConflict:"league_id,user_id,stage"});
   BUSY=false;
-  if(error){MSG=["err",error.code==="23505"?t("usedErr").replace("{r}",esc(val)).replace(" {n}","").replace("{n}",""):error.code==="42501"?t("closedErr"):t("saveErr")];render();return}
+  if(error){MSG=["err",/rider_not_in_list/.test(error.message||"")?t("notInList"):error.code==="23505"?t("usedErr").replace("{r}",esc(val)).replace(" {n}","").replace("{n}",""):error.code==="42501"?t("closedErr"):t("saveErr")];render();return}
   MSG=null;await loadAll();toast("✓ "+t("saved")+" · "+esc(val));
 }
 async function clearPick(){const R=RACES[RID];if(isHist()||!isOpen(R,PSEL))return;
@@ -1095,7 +1110,7 @@ async function submitAuth(f){
 function accountSheet(){
   const me=MYPROFILE||{};const ds=isHist()?null:myDt();
   openSheet(`<div style="padding:4px 16px 0"><div class="card me" style="margin-top:6px">${ds?jersey(ds):jersey("neutral")}<div class="t"><div class="eb">${t("account")}${ADMIN?" · "+t("admin"):""}</div><b>${esc(me.display_name||"")}</b><small class="muted">${esc((SESSION&&SESSION.user.email)||"")}</small>${ds?`<small class="muted" style="display:block">${t("ds")}: ${esc(ds)}</small>`:""}</div></div>
-  <div style="display:grid;gap:10px;margin-top:14px"><button class="cta sec press" data-tab="rules" data-close="1">${t("rulesT")}</button><button class="cta press" id="lo" style="background:var(--kom);color:#fff">${t("logout")}</button></div></div>`);
+  <div style="display:grid;gap:10px;margin-top:14px">${ADMIN&&!isHist()?`<button class="cta sec press" data-rsheet="1">${t("ridersT")} · ${esc(RACES[RID].name)}</button>`:""}<button class="cta sec press" data-tab="rules" data-close="1">${t("rulesT")}</button><button class="cta press" id="lo" style="background:var(--kom);color:#fff">${t("logout")}</button></div></div>`);
   $("#lo").onclick=async()=>{closeSheet();await SB.auth.signOut()}}
 
 /* ---------- boot ---------- */
@@ -1118,7 +1133,8 @@ function accountSheet(){
   SB.channel("fb").on("postgres_changes",{event:"*",schema:"public",table:"picks"},reload)
     .on("postgres_changes",{event:"*",schema:"public",table:"results"},reload)
     .on("postgres_changes",{event:"*",schema:"public",table:"members"},reload)
-    .on("postgres_changes",{event:"*",schema:"public",table:"leagues"},reload).subscribe();
+    .on("postgres_changes",{event:"*",schema:"public",table:"leagues"},reload)
+    .on("postgres_changes",{event:"*",schema:"public",table:"riders"},reload).subscribe();
   setInterval(()=>{if(AUTH.state==="in"&&!document.hidden)loadAll()},60000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&AUTH.state==="in")loadAll()});
 })();
@@ -1263,6 +1279,67 @@ async function doConfirm(key){CONFIRM=null;let r;
 async function loadAdminRiders(race,stage){const k=race+"_"+stage;if(ADMINR[k])return;ADMINR[k]=[];
   const {data}=await SB.rpc("riders_picked",{p_race:race,p_stage:stage});ADMINR[k]=(data||[]).map(x=>x.rider);render()}
 
+/* ---------- rider list + picker ---------- */
+Object.assign(T.it,{chooseRider:"Scegli il corridore",changeRider:"Cambia corridore",searchR:"Cerca corridore o squadra",usedIn:"già usato in T{n}",
+  noList:"L'elenco ufficiale dei partenti non è ancora disponibile: qui vedi i corridori già noti. Puoi anche scrivere un nome.",useName:"Usa «{n}»",
+  noMatch:"Nessun corridore trovato.",ridersT:"Elenco corridori",ridersSub:"Una riga per corridore: Nome; Squadra; Dorsale. Sostituisce l'elenco attuale di {r}.",
+  ridersSave:"Salva elenco",ridersSaved:"Elenco salvato: {n} corridori.",ridersN:"{n} corridori in elenco",notInList:"Questo corridore non è nell'elenco dei partenti.",
+  ridersPh:"Tadej Pogačar; UAE Team Emirates; 1\nJonas Vingegaard; Visma | Lease a Bike; 11",ridersEmpty:"Incolla almeno un corridore."});
+Object.assign(T.es,{chooseRider:"Elegir corredor",changeRider:"Cambiar corredor",searchR:"Buscar corredor o equipo",usedIn:"ya usado en E{n}",
+  noList:"La lista oficial de inscritos todavía no está disponible: acá ves los corredores conocidos. También puedes escribir un nombre.",useName:"Usar «{n}»",
+  noMatch:"No se encontró ningún corredor.",ridersT:"Lista de corredores",ridersSub:"Una línea por corredor: Nombre; Equipo; Dorsal. Reemplaza la lista actual de {r}.",
+  ridersSave:"Guardar lista",ridersSaved:"Lista guardada: {n} corredores.",ridersN:"{n} corredores en la lista",notInList:"Ese corredor no está en la lista de inscritos.",
+  ridersPh:"Tadej Pogačar; UAE Team Emirates; 1\nJonas Vingegaard; Visma | Lease a Bike; 11",ridersEmpty:"Pega al menos un corredor."});
+
+let RIDERS={vuelta:[],tour:[]};
+async function loadRiders(race){if(!SB)return;const {data,error}=await SB.from("riders").select("name,team,bib").eq("race",race).order("team").order("bib",{nullsFirst:false});
+  if(!error)RIDERS[race]=data||[]}
+const hasList=race=>(RIDERS[race]||[]).length>0;
+function riderPool(race){
+  if(hasList(race))return RIDERS[race];
+  return riderNames().map(n=>({name:n,team:"",bib:null}));
+}
+const teamColor=team=>{let h=0;for(const c of team)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 55% 45%)`};
+const initials=team=>team.split(/[\s|\-]+/).filter(w=>w&&/[A-Za-zÀ-ÿ]/.test(w[0])).slice(0,2).map(w=>w[0].toUpperCase()).join("")||"·";
+
+function pickerList(q){
+  const R=RACES[RID],me=myDt(),used={};usedList(R,me,PSEL).forEach(u=>used[norm(u.rd)]=u.n);
+  const cur=dbPick(R,me,PSEL),nq=norm(q);const list=riderPool(R.id).filter(r=>!nq||norm(r.name).includes(nq)||norm(r.team).includes(nq));
+  let html="",lastTeam=null;
+  list.slice(0,400).forEach(r=>{
+    if(hasList(R.id)&&r.team!==lastTeam){lastTeam=r.team;html+=`<div class="tmh"><i style="background:${teamColor(r.team)}">${esc(initials(r.team))}</i>${esc(r.team||"—")}</div>`}
+    const u=used[norm(r.name)],isCur=cur&&norm(cur)===norm(r.name);
+    html+=`<button class="rrow press ${isCur?"on":""}" data-rpick="${esc(r.name)}" ${u?"disabled":""}><span class="bib">${r.bib??""}</span><span class="rn"><b>${esc(r.name)}</b>${u?`<small>${t("usedIn").replace("{n}",u)}</small>`:(!hasList(R.id)&&r.team?`<small>${esc(r.team)}</small>`:"")}</span>${isCur?'<span class="ck">✓</span>':""}</button>`});
+  if(!list.length)html+=`<p class="note" style="margin:8px 0">${t("noMatch")}</p>`;
+  if(!hasList(R.id)&&q.trim().length>=2&&!list.some(r=>norm(r.name)===nq))html+=`<button class="rrow press free" data-rpick="${esc(q.trim())}"><span class="bib">+</span><span class="rn"><b>${t("useName").replace("{n}",esc(q.trim()))}</b></span></button>`;
+  return html;
+}
+function openPicker(){
+  const R=RACES[RID],s=R.stages[PSEL];
+  openSheet(`<div class="pk-hd"><div class="eb">${t("stage")} ${s.n} · ${esc(s.a)}${s.a!==s.b?" › "+esc(s.b):""}</div><h2>${t("chooseRider")}</h2>
+   <div class="fld"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="rq" type="search" placeholder="${t("searchR")}" autocomplete="off" enterkeyhint="search"></div>
+   ${hasList(R.id)?`<div class="eb" style="margin-top:8px">${t("ridersN").replace("{n}",RIDERS[R.id].length)}</div>`:`<p class="note" style="margin-top:10px">${t("noList")}</p>`}</div>
+   <div class="rlist" id="rlist">${pickerList("")}</div>`);
+  const i=$("#rq");i.addEventListener("input",()=>{$("#rlist").innerHTML=pickerList(i.value)});
+}
+async function pickRider(name){closeSheet();await savePick(name)}
+
+/* ---------- organiser: load the start list ---------- */
+function ridersSheet(){
+  const R=RACES[RID];const cur=(RIDERS[R.id]||[]).map(r=>[r.name,r.team,r.bib??""].join("; ")).join("\n");
+  openSheet(`<form id="rlf" class="pk-hd" style="display:grid;gap:10px"><h2>${t("ridersT")} · ${esc(R.name)}</h2><p class="muted" style="margin:0;font-size:13.5px">${t("ridersSub").replace("{r}",esc(R.name))}</p>
+   <textarea id="rlt" rows="12" placeholder="${esc(t("ridersPh"))}" style="width:100%;font:500 13px/1.5 var(--mono);padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink)">${esc(cur)}</textarea>
+   <div class="eb">${t("ridersN").replace("{n}",(RIDERS[R.id]||[]).length)}</div><button class="cta press">${t("ridersSave")}</button></form>`);
+}
+async function saveRiders(f){
+  const R=RACES[RID];const rows=f.rlt.value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/\s*[;\t]\s*/);return{race:R.id,name:p[0].replace(/\s+/g," ").trim(),team:(p[1]||"").trim(),bib:/^\d+$/.test(p[2]||"")?+p[2]:null}}).filter(r=>r.name.length>=2);
+  if(!rows.length){toast(t("ridersEmpty"));return}
+  const seen=new Set(),uniq=rows.filter(r=>{const k=norm(r.name);if(seen.has(k))return false;seen.add(k);return true});
+  let r=await SB.from("riders").delete().eq("race",R.id);if(r.error){toast(t("saveErr"));return}
+  for(let i=0;i<uniq.length;i+=500){r=await SB.from("riders").insert(uniq.slice(i,i+500));if(r.error){toast(t("saveErr"));return}}
+  closeSheet();await loadRiders(R.id);render();toast("✓ "+t("ridersSaved").replace("{n}",uniq.length));
+}
+
 /* ---------- shell ---------- */
 const TABS=["home","pick","cls","stg","teams","rules","newl","join"];
 const TITLES={home:null,pick:"pick",cls:"cls",stg:"stg",teams:"teams",rules:"rulesT",newl:"newLeague",join:"joinLeague"};
@@ -1290,8 +1367,11 @@ function render(){
 }
 function go(tab){TAB=tab;if(location.hash!=="#"+tab)history.replaceState(null,"","#"+tab);window.scrollTo(0,0)}
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-google],[data-am],[data-acct],[data-l],[data-race],[data-tab],[data-j],[data-s],[data-dt],[data-hl],[data-go],[data-claim],[data-unclaim],[data-ps],[data-clear],[data-gopick],[data-sheet],[data-lg],[data-invite],[data-lset],[data-kb],[data-ka],[data-kp],[data-cf],[data-do],[data-jreset]");
+  const b=e.target.closest("[data-picker],[data-rpick],[data-rsheet],[data-google],[data-am],[data-acct],[data-l],[data-race],[data-tab],[data-j],[data-s],[data-dt],[data-hl],[data-go],[data-claim],[data-unclaim],[data-ps],[data-clear],[data-gopick],[data-sheet],[data-lg],[data-invite],[data-lset],[data-kb],[data-ka],[data-kp],[data-cf],[data-do],[data-jreset]");
   if(!b||b===document.documentElement)return;vib();
+  if(b.dataset.picker){openPicker();return}
+  if(b.dataset.rpick){if(!b.disabled)pickRider(b.dataset.rpick);return}
+  if(b.dataset.rsheet){ridersSheet();return}
   if(b.dataset.google){googleLogin();return}
   if(b.dataset.am){AUTH.mode=b.dataset.am;AUTH.msg=null;render();return}
   if(b.dataset.acct){accountSheet();return}
@@ -1322,6 +1402,7 @@ document.addEventListener("click",e=>{
   render();
 });
 document.addEventListener("submit",e=>{const id=e.target.id;
+  if(id==="rlf"){e.preventDefault();saveRiders(e.target);return}
   if(["lf","jf","cf","sf","tf"].includes(id)){e.preventDefault();const f=e.target;
     if(id==="lf")createLeague(f);else if(id==="jf")joinLeague(f);else if(id==="sf")saveLeague(f);else if(id==="tf")saveTeam(f);
     else{JOIN=f.jcode.value.trim().toUpperCase();loadPreview()}return}if(e.target.id==="pf"){e.preventDefault();savePick(e.target.rin.value)}else if(e.target.id==="rf"){e.preventDefault();saveRes(e.target)}else if(e.target.id==="af"){e.preventDefault();submitAuth(e.target)}});
